@@ -7,8 +7,9 @@ import { publicCatalog } from "./public-catalog";
 import { BLOG_POSTS } from "./blog-data";
 import { decodeHtml } from "./utils";
 import { chennaiCourses } from "./chennai-courses";
+import { SITE_ORIGIN } from "./site-url";
 
-export const siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://seeyamtechnologies.com").origin;
+export const siteOrigin = SITE_ORIGIN;
 export const absoluteUrl = (path: string) => new URL(path, siteOrigin).href;
 
 const staticTargets: SeoTarget[] = [

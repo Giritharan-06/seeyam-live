@@ -2,16 +2,17 @@ import { contactDetails, SEEYAM_CONTACT } from "@/lib/contact";
 import React from "react";
 import type { AllPlatformDataResponse } from "@/lib/wordpress";
 import type { PublicPlatformData } from "@/lib/published-platform";
+import { absoluteSiteUrl, SITE_ORIGIN } from "@/lib/site-url";
 
 export function GlobalStructuredData({catalog}:{catalog:PublicPlatformData}) {
   const office = contactDetails(catalog.settings);
   const organizationData = {
     "@type": "EducationalOrganization",
-    "@id": "https://seeyamtechnologies.com/#organization",
+    "@id": absoluteSiteUrl("/#organization"),
     "name": "Seeyam Technologies",
     "alternateName": ["Seeyam Tech", "Seeyam IT Training & Placement Institute"],
-    "url": "https://seeyamtechnologies.com",
-    "logo": "https://seeyamtechnologies.com/seeyam-lion.png",
+    "url": SITE_ORIGIN,
+    "logo": absoluteSiteUrl("/seeyam-lion.png"),
     "description": "Premier IT Training, Certification & 100% Placement Institute offering industry-grade Full Stack, Cloud DevOps, AI & Data Science, and Software Testing programs.",
     "telephone": office.phone,
     "email": office.email,
@@ -45,13 +46,13 @@ export function GlobalStructuredData({catalog}:{catalog:PublicPlatformData}) {
 
     return {
       "@type": "Course",
-      "@id": `https://seeyamtechnologies.com/#course-${course.slug}`,
+      "@id": absoluteSiteUrl(`/#course-${course.slug}`),
       "name": course.title,
       "description": course.summary,
       "provider": {
         "@type": "EducationalOrganization",
         "name": "Seeyam Technologies",
-        "sameAs": "https://seeyamtechnologies.com"
+        "sameAs": SITE_ORIGIN
       },
       "educationalCredentialAwarded": "Industry Recognized Professional Certification",
       "hasCourseInstance": {
@@ -91,7 +92,7 @@ export function GlobalStructuredData({catalog}:{catalog:PublicPlatformData}) {
 
   const branchDataList = catalog.branches.map((branch) => ({
     "@type": "EducationalOrganization",
-    "@id": `https://seeyamtechnologies.com/#branch-${branch.slug}`,
+    "@id": absoluteSiteUrl(`/#branch-${branch.slug}`),
     "name": `Seeyam Technologies - ${branch.name}`,
     "telephone": branch.phone,
     "email": branch.email,
@@ -179,13 +180,13 @@ export function CourseDetailSchema({
   const schema = {
     "@context": "https://schema.org",
     "@type": "Course",
-    "@id": `https://seeyamtechnologies.com/courses/${course.slug}#course`,
+    "@id": absoluteSiteUrl(`/courses/${course.slug}#course`),
     "name": course.title,
     "description": course.summary,
     "provider": {
       "@type": "EducationalOrganization",
       "name": "Seeyam Technologies",
-      "sameAs": "https://seeyamtechnologies.com",
+      "sameAs": SITE_ORIGIN,
     },
     "educationalCredentialAwarded": "Industry Recognized Professional Certification",
     "hasCourseInstance": {

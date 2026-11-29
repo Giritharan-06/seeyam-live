@@ -23,6 +23,7 @@ import {
 import { BLOG_POSTS, BlogPost } from "@/lib/blog-data";
 import { publicCatalog } from "@/lib/public-catalog";
 import CourseHeroBrochureButton from "@/components/CourseHeroBrochureButton";
+import { absoluteSiteUrl } from "@/lib/site-url";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -93,7 +94,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       "name": "Seeyam Technologies",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://seeyamtechnologies.com/seeyam-lion.png",
+        "url": absoluteSiteUrl("/seeyam-lion.png"),
       },
     },
     "datePublished": post.publishedDate,

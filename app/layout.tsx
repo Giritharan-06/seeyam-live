@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { SITE_ORIGIN } from "@/lib/site-url";
 import "./globals.css";
 
 
@@ -15,7 +16,7 @@ export const viewport = {
   themeColor: "#0056D2",
 };
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seeyamtechnologies.com";
+const siteUrl = SITE_ORIGIN;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
