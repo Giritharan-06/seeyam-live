@@ -1,4 +1,5 @@
 import "./public-palette.css";
+import ClarityPreferences from "@/components/ClarityPreferences";
 import {GlobalStructuredData} from "@/components/StructuredData";
 import { getCatalog } from "@/lib/public-catalog";
 import PublicShell from "@/components/PublicShell";
@@ -14,6 +15,7 @@ export default async function PublicLayout({
   const catalog=await getCatalog();
   return (
     <PlatformDataProvider initial={catalog}>
+      <ClarityPreferences />
       <GlobalStructuredData catalog={catalog}/>
       <DynamicThemeProvider>
         <LeadModalProvider>

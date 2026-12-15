@@ -25,6 +25,7 @@ import { usePlatformData } from "@/components/PlatformDataContext";
 import { decodeHtml } from "@/lib/utils";
 import CampusMap from "@/components/CampusMap";
 import { contactDetails, phoneHref, SEEYAM_CAMPUS, whatsappHref } from "@/lib/contact";
+import { ClarityPreferencesButton } from "@/components/ClarityPreferences";
 
 const FAQS = [
   {
@@ -176,7 +177,7 @@ export default function ContactPage() {
             )}
 
             {!success && (
-              <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              <form data-clarity-mask="true" onSubmit={handleSubmit} className="space-y-4 text-xs">
                 {/* Full Name */}
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
@@ -399,6 +400,7 @@ export default function ContactPage() {
             );
           })}
         </div>
+        <div className="mt-6 text-center"><ClarityPreferencesButton /></div>
       </section>
     </div>
   );
