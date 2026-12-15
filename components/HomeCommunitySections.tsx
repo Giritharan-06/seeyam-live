@@ -1,14 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, GraduationCap, MessageSquareQuote, Star, TrendingUp, BookOpen, CalendarDays, Laptop, Download } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, GraduationCap, MessageSquareQuote, Star, TrendingUp, BookOpen, CalendarDays, Laptop, LibraryBig } from "lucide-react";
 import { usePlatformData } from "@/components/PlatformDataContext";
 import { useLeadModal } from "@/components/LeadModalContext";
 import CompanyLogo from "@/components/CompanyLogo";
 import { decodeHtml } from "@/lib/utils";
+import styles from "./HomeLearning.module.css";
+
+const learningFormats = [
+  { icon: BookOpen, title: "Classroom learning in Chennai", text: "Practise with your cohort at our Thoraipakkam training campus." },
+  { icon: Laptop, title: "Live online training across Tamil Nadu", text: "Join instructor-led classes remotely and work through the same course topics." },
+  { icon: CalendarDays, title: "Weekday and weekend batches", text: "Ask admissions about current schedules and available seats." },
+];
 
 export default function HomeCommunitySections() {
-  const { placements, reviews, courses, resources,cms } = usePlatformData();
+  const { placements, reviews, courses, cms } = usePlatformData();
   const { openLeadModal } = useLeadModal();
   const stories = placements.slice(0,3);
   const selection=cms?.find(i=>i.kind==='home')?.values?.testimonials;
@@ -21,8 +29,33 @@ export default function HomeCommunitySections() {
 
     {feedback.length > 0 && <section className="bg-white py-12 sm:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><span className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700"><MessageSquareQuote size={14} />Student voices</span><h2 className="text-2xl font-extrabold tracking-tight text-[#071938] sm:text-3xl">A closer look at the learning experience.</h2></div><Link href="/reviews" className="inline-flex items-center gap-2 text-xs font-bold text-blue-600">Read all student reviews <ArrowRight size={15} /></Link></div><div className="grid gap-5 md:grid-cols-3">{feedback.map(review => <article key={review.id} className="rounded-3xl border border-slate-200 bg-[#F8FAFD] p-6" data-card-3d="review" data-card-density="regular"><div className="mb-4 flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-100 text-lg font-extrabold text-blue-700">{review.photo ? <img src={review.photo} alt="" loading="lazy" className="h-full w-full rounded-xl object-cover"/> : review.studentName.charAt(0)}</span><div><h3 className="text-sm font-extrabold text-[#071938]">{review.studentName}</h3><div aria-label={`${review.rating} out of 5 stars`} className="mt-1 flex gap-0.5">{Array.from({length:5},(_,i)=><Star key={i} size={12} aria-hidden="true" className={i < review.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'} />)}</div></div></div><h4 className="mb-2 text-sm font-bold text-[#071938]">{decodeHtml(review.title)}</h4><p className="line-clamp-4 text-xs leading-6 text-slate-600">{decodeHtml(review.body)}</p><Link href="/reviews" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-600">Read full review <ArrowRight size={13} /></Link></article>)}</div></div></section>}
 
-    <section className="bg-[#F8FAFD] py-12 sm:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><span className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800"><CalendarDays size={14} />Build learning into your week</span><h2 className="text-2xl font-extrabold tracking-tight text-[#071938] sm:text-3xl">Choose the format that fits your life.</h2></div><button onClick={() => openLeadModal()} className="inline-flex items-center gap-2 text-xs font-bold text-blue-600">Ask about the next batch <ArrowRight size={15} /></button></div><div className="grid gap-5 md:grid-cols-3">{[{icon:BookOpen,title:'Classroom learning',text:'Learn alongside your cohort at a Seeyam campus.',tag:'In-person practice'},{icon:Laptop,title:'Live online sessions',text:'Join instructor-led sessions from wherever you learn best.',tag:'Interactive learning'},{icon:CalendarDays,title:'Weekday & weekend options',text:'Discuss available schedules and find a batch for your routine.',tag:'Flexible schedules'}].map(item => <div key={item.title} className="rounded-3xl border border-slate-200 bg-white p-6" data-card-3d="calendar" data-card-density="regular"><item.icon size={25} className="mb-4 text-blue-600" /><h3 className="text-base font-extrabold text-[#071938]">{item.title}</h3><p className="my-3 text-xs leading-6 text-slate-600">{item.text}</p><span className="rounded-lg bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">{item.tag}</span></div>)}</div>
-      <div className="mt-8 grid gap-5 rounded-3xl border border-blue-200 bg-blue-50 p-6 sm:grid-cols-[1fr_2fr] sm:p-7" data-card-3d="analytics" data-card-density="compact"><div><span className="mb-3 inline-flex items-center gap-2 text-xs font-bold text-blue-600"><Download size={15} />Free learning resources</span><h3 className="text-xl font-extrabold text-[#071938]">Try a little before you choose.</h3><Link href="/resources" className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-blue-600">Open the resource library <ArrowRight size={14} /></Link></div><div className="grid gap-3 sm:grid-cols-2">{resources.slice(0,4).map(resource=><Link key={resource.id} href="/resources" className="flex items-center gap-3 rounded-2xl border border-white bg-white/90 p-4 text-xs font-bold text-[#071938]" data-card-3d="analytics" data-card-density="compact"><BookOpen size={18} className="shrink-0 text-blue-600" /><span>{decodeHtml(resource.title)}</span><ArrowRight size={13} className="ml-auto shrink-0 text-blue-600" /></Link>)}</div></div>
-    </div></section>
+    <section id="learning-formats" aria-labelledby="learning-formats-heading" className={`premiere-container ${styles.learning}`}>
+      <div className={styles.feature}>
+        <div className={styles.featureCopy}>
+          <h2 id="learning-formats-heading">Choose the format that fits your life.</h2>
+          <button type="button" onClick={() => openLeadModal()} className="premiere-primary">
+            Ask about the next batch <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+        <div className={styles.featurePhoto}>
+          <Image src="/images/card-photos/study-space.jpg" fill sizes="(min-width: 1280px) 650px, (min-width: 768px) 54vw, 100vw" alt="" />
+        </div>
+      </div>
+      <ul className={styles.formats}>
+        {learningFormats.map(({ icon: Icon, title, text }) => (
+          <li key={title} className={styles.format}>
+            <span className={styles.icon}><Icon size={23} aria-hidden="true" /></span>
+            <div><h3>{title}</h3><p>{text}</p></div>
+          </li>
+        ))}
+      </ul>
+      <div className={styles.resources}>
+        <div className={styles.resourceCopy}>
+          <span className={styles.icon}><LibraryBig size={24} aria-hidden="true"/></span>
+          <div><h3>Free learning resources</h3><p>Download Word résumé formats, try SQL exercises and practise interview questions.</p></div>
+        </div>
+        <Link href="/resources" className={styles.resourceLink}>Open the resource library <ArrowRight size={17} aria-hidden="true" /></Link>
+      </div>
+    </section>
   </>;
 }

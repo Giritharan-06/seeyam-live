@@ -101,7 +101,7 @@ export default function LeadModal({
             <button type="button" onClick={onClose} className="block rounded-lg border border-neutral-300 px-4 py-2 font-semibold hover:bg-neutral-100">Done</button>
           </div>
         ) : (
-          <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
+          <form data-clarity-mask="true" noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
             {serverError && <p role="alert" className="rounded-lg border border-[#f4c5a9] bg-[#fff3eb] p-3 text-sm text-[#8d3200] sm:col-span-2">{serverError}</p>}
             {fields.map(field => (
               <div key={field.id} className={field.id === "fullName" ? "sm:col-span-2" : undefined}>

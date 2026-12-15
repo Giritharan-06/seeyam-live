@@ -1,0 +1,347 @@
+.highlights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  border-block: 1px solid #eaded4;
+}
+
+.highlight {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: #241b16;
+  font-size: .875rem;
+  font-weight: 750;
+}
+
+.highlight svg {
+  flex: none;
+  color: #a6420b;
+}
+
+.highlight small,
+.campusLink small {
+  display: block;
+  margin-top: .2rem;
+  color: #69574c;
+  font-size: .8rem;
+  font-weight: 500;
+}
+
+.shortcuts {
+  display: grid;
+  gap: .8rem;
+  padding-bottom: clamp(1.6rem, 4vw, 3rem);
+}
+
+.shortcut {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid #ede1d7;
+  border-radius: 1.15rem;
+  background: #fffaf5;
+  color: #241b16;
+}
+
+.shortcutTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #a6420b;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: .8rem;
+  background: #ffe7d6;
+  color: #9a3807;
+}
+
+.shortcutCopy strong,
+.campusLink strong {
+  display: block;
+  font-weight: 780;
+}
+
+.shortcutCopy > span,
+.format p,
+.resources p,
+.campusIntro p {
+  display: block;
+  margin-top: .35rem;
+  color: #5e5047;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.learning {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+  scroll-margin-top: 7rem;
+}
+
+.feature {
+  display: grid;
+  overflow: hidden;
+  border-radius: clamp(1.25rem, 3vw, 1.9rem);
+  background: #201712;
+  box-shadow: 0 15px 35px -23px #48230f80;
+}
+
+.featureCopy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(1.4rem, 4vw, 3.4rem);
+  background: radial-gradient(ellipse at 15% 95%, #512714, transparent 78%);
+}
+
+.featureCopy h2 {
+  max-width: 13ch;
+  color: #fff7ee;
+  font-size: clamp(2rem, 4.3vw, 3.9rem);
+  font-weight: 850;
+  letter-spacing: -.052em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.featureCopy button {
+  text-align: left;
+}
+
+.featurePhoto {
+  position: relative;
+  min-height: clamp(10rem, 42vw, 16rem);
+  background: #765844;
+}
+
+.featurePhoto img {
+  object-fit: cover;
+  object-position: 50% 46%;
+}
+
+.formats {
+  display: grid;
+  gap: .85rem;
+  list-style: none;
+}
+
+.format {
+  display: flex;
+  align-items: flex-start;
+  gap: .85rem;
+  padding: clamp(1rem, 2vw, 1.35rem);
+  border: 1px solid #ede2d8;
+  border-radius: 1.1rem;
+  background: #fff;
+}
+
+.format:nth-child(2) .icon {
+  background: #e1eee9;
+  color: #28594c;
+}
+
+.format:nth-child(3) .icon {
+  background: #f1e8f5;
+  color: #694377;
+}
+
+.format h3,
+.resources h3 {
+  color: #241b16;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.resources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9rem 1.6rem;
+  padding: 1.15rem clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid #efcdb5;
+  border-radius: 1.2rem;
+  background: linear-gradient(115deg, #ffe9d7, #fff6ed);
+}
+
+.resourceCopy {
+  display: flex;
+  flex: 1 1 20rem;
+  align-items: center;
+  gap: .85rem;
+}
+
+.resourceCopy .icon {
+  background: #973708;
+  color: #fff7ee;
+}
+
+.resourceLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .55rem .9rem;
+  border: 1px solid #e8bea3;
+  border-radius: 999px;
+  background: #fffdfa;
+  color: #843007;
+  font-size: .875rem;
+  font-weight: 760;
+}
+
+.resourceLink svg {
+  flex: none;
+}
+
+.campus {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #ead8c7;
+  border-radius: clamp(1.25rem, 3vw, 1.75rem);
+  background: #fffaf5;
+}
+
+.campusIntro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.25rem, 4vw, 2.7rem);
+  background: linear-gradient(125deg, #fff1e3, #ffdfc5);
+}
+
+.campusIntro h2 {
+  max-width: 16ch;
+}
+
+.campusIntro p {
+  max-width: 34ch;
+  margin-top: .7rem;
+}
+
+.campusPin {
+  position: absolute;
+  z-index: -1;
+  right: clamp(.5rem, 3vw, 2.25rem);
+  bottom: -1.3rem;
+  display: grid;
+  place-items: center;
+  width: clamp(7rem, 15vw, 12rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #b95c2522 0 1px, transparent 1px 15px);
+  color: #a7461466;
+}
+
+.campusLinks {
+  display: grid;
+  align-content: center;
+  gap: .6rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.campusLinks > .resourceLink {
+  justify-self: start;
+}
+
+.campusLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .8rem;
+  padding: .8rem;
+  border: 1px solid #ead8c7;
+  border-radius: 1rem;
+  background: #fff;
+  color: #241b16;
+  overflow-wrap: anywhere;
+}
+
+.linkArrow {
+  margin-inline: .25rem;
+  color: #a6420b;
+}
+
+.shortcut:hover,
+.campusLink:hover,
+.resourceLink:hover {
+  border-color: #c37b50;
+  background: #fff3e7;
+}
+
+.shortcut:focus-visible,
+.resourceLink:focus-visible,
+.campusLink:focus-visible,
+.featureCopy button:focus-visible {
+  outline: 2px solid #a6420b;
+  outline-offset: 3px;
+}
+
+.featureCopy button:focus-visible {
+  outline-color: #ffd2a9;
+}
+
+@media (max-width: 539px) {
+  .highlights {
+    justify-content: flex-start;
+    gap: .75rem 1.15rem;
+  }
+
+  .shortcut {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .8rem;
+  }
+
+  .shortcutTop > svg {
+    display: none;
+  }
+}
+
+@media (min-width: 540px) {
+  .shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .feature,
+  .campus {
+    grid-template-columns: .92fr 1.08fr;
+  }
+
+  .feature {
+    min-height: 19rem;
+  }
+
+  .formats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .format {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 960px) {
+  .shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
