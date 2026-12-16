@@ -15,6 +15,7 @@ export interface Entry {
   values: Values;
   version: number;
   status: string;
+  approved?: boolean;
 }
 export async function editorData() {
   await cmsAdmin();
@@ -141,6 +142,7 @@ export async function editorData() {
       id: d.id,
       values: d.draft,
       version: d.version,
+      approved: d.approved,
       status: d.withdrawn
         ? "Unpublished"
         : !d.published

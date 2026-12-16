@@ -119,7 +119,9 @@ export async function deleteImage(id: string) {
     await tx.$queryRaw`SELECT id FROM cms_media WHERE id=${id}::uuid FOR UPDATE`;
     const [used] = await tx.$queryRaw<
       { used: boolean }[]
-    >`SELECT EXISTS(SELECT 1 FROM cms_media_usage WHERE media_id=${id}::uuid) AS used`;
+    >`SELECT EXISTS(SELECT 1 FROM cms_media_usage WHERE media_id=${id}::uuid)
+      OR EXISTS(SELECT 1 FROM cms_history h, LATERAL jsonb_each_text(h.snapshot) entry
+        WHERE h.action IN ('publish','rollback') AND entry.value='/api/cms/media/' || ${id}) AS used`;
     if (used.used)
       throw Error("This image is used in a draft or published item.");
     return tx.$queryRaw<

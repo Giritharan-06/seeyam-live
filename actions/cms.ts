@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { change, tag, cmsAdmin } from "@/lib/cms/store";
+import { change, tag, cmsAdmin, type CmsCommand } from "@/lib/cms/store";
 import { prisma } from "@/lib/db";
 import { deleteImage } from "@/lib/cms/media";
 import type { Kind, Values } from "@/lib/cms/fields";
@@ -8,12 +8,12 @@ export async function editContent(
   kind: Kind,
   id: string,
   version: number,
-  action: "save" | "publish" | "unpublish",
-  values?: Values,
+  action: CmsCommand,
+  values?: Values | number,
 ) {
   try {
     await change(kind, id, version, action, values);
-    if (action !== "save") {
+    if (action === "publish" || action === "unpublish" || action === "rollback") {
       revalidateTag(tag);
       if (kind === "seo") revalidateTag("seeyam-seo");
       revalidatePath("/", "layout");
@@ -26,7 +26,8 @@ export async function editContent(
           ? "Draft saved."
           : action === "publish"
             ? "Published."
-            : "Unpublished.",
+            : action === "approve" ? "Draft approved."
+              : action === "rollback" ? "Published revision restored." : "Unpublished.",
     };
   } catch (e) {
     const m = e instanceof Error ? e.message : "";
@@ -51,7 +52,7 @@ export async function removeMedia(id: string) {
     return {
       ok: false,
       message:
-        "Unable to delete this image. Remove draft and published references first.",
+        "This image may be referenced by a draft, live page, or published revision.",
     };
   }
 }

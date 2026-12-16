@@ -11,6 +11,7 @@ import { INITIAL_HERO_MEDIA } from "@/lib/mock-data";
 import { extractYoutubeEmbedUrl } from "@/lib/utils";
 
 const links = [
+  { href: "/admin/email-automation", title: "Email Automation", caption: "Configure lead digests, instant alerts, and delivery testing.", icon: Bell },
   { href: "/admin/website-content", title: "Website profile", caption: "Manage public contact details, homepage content and branding copy.", icon: Globe2 },
   { href: "/admin/leads", title: "Lead CRM", caption: "Review and update incoming enquiries.", icon: Users2 },
   { href: "/admin/operations/notifications", title: "Staff notifications", caption: "Read and manage announcements.", icon: Bell },

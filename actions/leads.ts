@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { deliverLeadMail, mailConfigured } from "@/lib/lead-email";
 import { getSession, hasSecureAdminConfiguration } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
@@ -65,7 +67,8 @@ export async function submitPublicLead(
     if (validated.data.learningFormat) noteText += ` Learning format: ${validated.data.learningFormat}.`;
     if (validated.data.batchTiming) noteText += ` Batch timing: ${validated.data.batchTiming}.`;
 
-    await db.createLead({
+    const saved = await db.createLead({
+      emailAlert: mailConfigured(),
       fullName: validated.data.fullName,
       email: validated.data.email,
       phone: validated.data.phone,
@@ -74,6 +77,10 @@ export async function submitPublicLead(
       source: validated.data.source || (reason === "BROCHURE_DOWNLOAD" ? "Brochure Download Modal" : "Website Landing Page"),
       initialNote: noteText,
     });
+    if ("mailJobId" in saved && typeof saved.mailJobId === "string") {
+      const id = saved.mailJobId;
+      after(async () => { await deliverLeadMail(id).catch(() => undefined); });
+    }
 
     revalidatePath("/admin/leads");
     revalidatePath("/admin");

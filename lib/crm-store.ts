@@ -6,6 +6,7 @@ import {
   type LeadData,
 } from "./mock-data";
 import type { mockDb } from "./mock-db";
+import { emailSettings, emailSettingsKey } from "./lead-email-settings";
 
 function lead(row: Lead): LeadData {
   return {
@@ -97,8 +98,9 @@ export function crmStore(p: PrismaClient) {
     },
     createLead: async ({
       initialNote,
+      emailAlert,
       ...d
-    }: Parameters<typeof mockDb.createLead>[0]) => {
+    }: Parameters<typeof mockDb.createLead>[0] & { emailAlert?: boolean }) => {
       const email = d.email.trim().toLowerCase();
       return p.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${email + "|" + d.courseId},0))`;
@@ -122,15 +124,35 @@ export function crmStore(p: PrismaClient) {
             }),
           );
         }
-        return lead(
-          await tx.lead.create({
-            data: {
-              ...d,
-              email,
-              notes: [note(initialNote || "Inquiry received", "System")],
+        const created = await tx.lead.create({
+          data: { ...d, email, notes: [note(initialNote || "Inquiry received", "System")] },
+        });
+        if (!emailAlert) return lead(created);
+
+        const stored = await tx.siteSetting.findUnique({ where: { key: emailSettingsKey } });
+        const settings = emailSettings(stored?.value);
+        if (!settings.instant) return lead(created);
+
+        const course = d.courseId ? await tx.course.findUnique({ where: { id: d.courseId }, select: { title: true } }) : null;
+        const mailJobId = "lead-alert-" + created.id;
+        await tx.leadMail.create({
+          data: {
+            id: mailJobId,
+            kind: "instant",
+            payload: {
+              to: settings.recipients,
+              subject: "New SEEYAM enquiry",
+              text: [
+                "Name: " + created.fullName,
+                "Email: " + created.email,
+                "Phone: " + created.phone,
+                "Course: " + (course?.title || "Unspecified"),
+                "Source: " + (created.source || "Website"),
+              ].join("\n"),
             },
-          }),
-        );
+          },
+        });
+        return { ...lead(created), mailJobId };
       });
     },
     updateLeadStatus: (

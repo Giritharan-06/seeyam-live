@@ -262,6 +262,23 @@ model SiteSetting {
   @@map("site_settings")
 }
 
+model LeadMail {
+  id           String    @id
+  kind         String
+  payload      Json?
+  state        String    @default("pending")
+  attempts     Int       @default(0)
+  availableAt  DateTime  @default(now())
+  createdAt    DateTime  @default(now())
+  firstAttempt DateTime?
+  sentAt       DateTime?
+  failure      String?
+  providerId   String?
+
+  @@index([state, availableAt])
+  @@map("lead_mail")
+}
+
 model Review {
   id String @id @default(cuid())
   studentName String
@@ -284,6 +301,7 @@ model CmsDocument {
   id String
   draft Json
   previousSeo Json? @map("previous_seo")
+  approvedVersion Int? @map("approved_version")
   published Json?
   withdrawn Boolean @default(false)
   version Int @default(1)
@@ -301,6 +319,7 @@ model CmsHistory {
   id String
   version Int
   action String
+  snapshot Json?
   actorId String @map("actor_id")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   document CmsDocument @relation(fields:[kind,id], references:[kind,id],onDelete:NoAction,onUpdate:NoAction)
