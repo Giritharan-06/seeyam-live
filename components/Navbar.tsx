@@ -30,10 +30,11 @@ interface NavbarProps {
 
 export default function Navbar({ onOpenLeadModal }: NavbarProps) {
   const platformData = usePlatformData();
+  const labels = platformData.cms?.find(item=>item.kind==="home")?.values;
   const courses = platformData?.courses || [];
   const categories = platformData?.categories || [];
   const siteSettings = platformData?.siteSettings || {};
-  const { phone: contactPhone, whatsapp, maps, displayAddress } = contactDetails(siteSettings);
+  const { phones, whatsapp, maps, displayAddress } = contactDetails(siteSettings);
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -95,9 +96,9 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
     <>
       {/* Top Utility Bar (Deep Navy Theme) */}
       <div className="premiere-nav-strip text-slate-300 text-xs py-2 border-b border-[#0f2956]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex w-full items-center justify-between gap-3 px-3 sm:px-5 lg:px-7">
           {/* Left: Trust Badges (Dynamic from WordPress Settings) */}
-          <div className="hidden shrink-0 items-center gap-4 xl:flex">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:gap-x-4 sm:text-xs">
             <span className="flex items-center gap-1.5 text-slate-300">
               <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
               <span>Practical learning</span>
@@ -113,18 +114,18 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
           </div>
 
           {/* Right: Helpline & Campus Selector */}
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:justify-end sm:gap-4">
-            <a href={maps} className="flex min-w-0 items-start gap-1.5 font-bold leading-snug hover:underline">
-              <MapPin className="mt-0.5 h-3 w-3 shrink-0" /> <span>{displayAddress}</span>
+          <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+            <a href={maps} aria-label={`Open ${displayAddress} in Google Maps`} className="flex items-center gap-1.5 whitespace-nowrap font-bold no-underline hover:no-underline focus-visible:no-underline active:no-underline">
+              <MapPin className="h-3 w-3 shrink-0" /> <span>Thoraipakkam</span>
             </a>
 
-            <a
-              href={phoneHref(contactPhone)}
+            {phones.map(phone => <a key={phone}
+              href={phoneHref(phone)}
               className="text-slate-300 hover:text-amber-400 transition-colors pl-2 flex items-center gap-1 font-semibold whitespace-nowrap shrink-0"
             >
               <Phone className="w-3 h-3 text-amber-400" />
-              <span>{contactPhone}</span>
-            </a>
+              <span>{phone}</span>
+            </a>)}
           </div>
         </div>
       </div>
@@ -145,7 +146,7 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
 
           {/* Desktop Navigation Links */}
           <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-0.5">
-            <Link href="/" className="rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700">Home</Link>
+            <Link href="/" className="rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700">{labels?.navHome || "Home"}</Link>
             {/* Mega Menu Dropdown for Courses */}
             <div className="relative" ref={megaMenuRef}>
               <div className="flex items-center">
@@ -154,7 +155,7 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
                   className="flex items-center gap-1 px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 transition-colors whitespace-nowrap"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                  <span>Courses</span>
+                  <span>{labels?.navCourses || "Courses"}</span>
                 </Link>
                 <button
                   onClick={() => setMegaMenuOpen(!megaMenuOpen)}
@@ -231,7 +232,7 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
               href="/about"
               className="px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 transition-colors whitespace-nowrap"
             >
-              About
+              {labels?.navAbout || "About"}
             </Link>
 
             <Link
@@ -239,7 +240,7 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
               className="px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 transition-colors flex items-center gap-1 whitespace-nowrap"
             >
               <CircleDot className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span>Placements</span>
+              <span>{labels?.navPlacements || "Placements"}</span>
             </Link>
 
             <Link
@@ -247,28 +248,28 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
               className="px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 transition-colors flex items-center gap-1 whitespace-nowrap"
             >
               <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span>Resources</span>
+              <span>{labels?.navResources || "Resources"}</span>
             </Link>
 
             <Link
               href="/reviews"
               className="px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 transition-colors whitespace-nowrap"
             >
-              Reviews
+              {labels?.navReviews || "Reviews"}
             </Link>
 
             <Link
               href="/branches"
               className="px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 transition-colors whitespace-nowrap"
             >
-              Campus
+              {labels?.navCampus || "Campus"}
             </Link>
 
             <Link
               href="/contact"
               className="px-2 xl:px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 transition-colors whitespace-nowrap"
             >
-              Contact
+              {labels?.navContact || "Contact"}
             </Link>
           </nav>
 
@@ -289,8 +290,8 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
               className="premiere-nav-demo inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 text-[10px] font-extrabold transition-colors sm:px-4 sm:text-xs"
             >
               <Laptop className="hidden h-4 w-4 shrink-0 sm:block" />
-              <span className="sm:hidden">Book Demo</span>
-              <span className="hidden sm:inline">Book a demo</span>
+              <span className="sm:hidden">{labels?.demoButton || "Book Demo"}</span>
+              <span className="hidden sm:inline">{labels?.demoButton || "Book a demo"}</span>
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -338,28 +339,28 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2 text-sm font-semibold text-slate-800 hover:text-blue-600"
                 >
-                  Home
+                  {labels?.navHome || "Home"}
                 </Link>
                 <Link
                   href="/about"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2 text-sm font-semibold text-slate-800 hover:text-blue-600"
                 >
-                  About Us
+                  {labels?.navAbout || "About Us"}
                 </Link>
                 <Link
                   href="/courses"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2 text-sm font-semibold text-slate-800 hover:text-blue-600"
                 >
-                  All IT Courses
+                  {labels?.navCourses || "All IT Courses"}
                 </Link>
                 <Link
                   href="/placements"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2 text-sm font-semibold text-slate-800 hover:text-blue-600"
                 >
-                  Placement Records & Stories
+                  {labels?.navPlacements || "Placement Records & Stories"}
                 </Link>
                 <Link
                   href="/resources"
@@ -367,28 +368,28 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
                   className="block py-2 text-sm font-semibold text-slate-800 hover:text-blue-600 flex items-center gap-2"
                 >
                   <FileText className="w-4 h-4 text-blue-600" />
-                  <span>Free Resources & SQL Compiler</span>
+                  <span>{labels?.navResources || "Free Resources & SQL Compiler"}</span>
                 </Link>
                 <Link
                   href="/reviews"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2 text-sm font-semibold text-slate-800 hover:text-blue-600"
                 >
-                  Student Reviews & Testimonials
+                  {labels?.navReviews || "Student Reviews & Testimonials"}
                 </Link>
                 <Link
                   href="/branches"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2 text-sm font-semibold text-slate-800 hover:text-blue-600"
                 >
-                  Training Center Locations
+                  {labels?.navCampus || "Training Center Locations"}
                 </Link>
                 <Link
                   href="/contact"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block py-2 text-sm font-semibold text-amber-600 hover:text-amber-700 font-bold"
                 >
-                  Contact & 1-on-1 Counseling
+                  {labels?.navContact || "Contact & 1-on-1 Counseling"}
                 </Link>
 
                 <div className="pt-4 border-t border-slate-100">
@@ -422,15 +423,15 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
                 }}
                 className="w-full py-3 premiere-nav-demo rounded-xl font-bold text-xs"
               >
-                Book Free Demo Session
+                {labels?.demoButton || "Book Free Demo Session"}
               </button>
-              <a
-                href={phoneHref(contactPhone)}
+              {phones.map(phone => <a key={phone}
+                href={phoneHref(phone)}
                 className="w-full py-2.5 bg-slate-100 text-slate-800 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5 text-blue-600" />
-                <span>Contact {contactPhone}</span>
-              </a>
+                <span>Contact {phone}</span>
+              </a>)}
             </div>
           </div>
         </div>

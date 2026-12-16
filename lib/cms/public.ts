@@ -98,7 +98,7 @@ export function applyContent(
   const office = contactDetails(settings);
   const campus = base.branches.find(branch => branch.slug === SEEYAM_CAMPUS.slug);
   const mapEmbedUrl = campus?.mapEmbedUrl || SEEYAM_CAMPUS.mapEmbedUrl;
-  settings.contact_maps = mapLinkFromEmbed(mapEmbedUrl) || office.maps;
+  settings.contact_maps = lookup("contact","page")?.values?.maps || mapLinkFromEmbed(mapEmbedUrl) || office.maps;
   const branch = { ...SEEYAM_CAMPUS, ...campus, phone: office.phone, whatsapp: office.whatsapp, email: office.email, address: office.address, mapEmbedUrl };
   return {
     ...base,
@@ -107,12 +107,17 @@ export function applyContent(
     batches: base.batches.filter(batch => batch.branchId === branch.id),
     cms: items.filter(
       (i) => !["course", "testimonial", "placement", "seo"].includes(i.kind),
-    ),
+    ).map(item => {
+      if (item.kind !== "about" || !item.values) return item;
+      const { videoUrl, videoTitle, videoEnabled, ...values } = item.values;
+      return {...item, values};
+    }),
     courses: visible(base.courses, "course").map(course => {
       const values = lookup("course", course.id)?.values;
       return {
         ...course,
         image: values?.image || course.image,
+        imageAlt: values?.imageAlt || course.imageAlt,
         languages: lines(values?.languages),
         syllabus: syllabusTopicsForDisplay(publicSyllabus(course.slug, course.syllabus, lines(values?.syllabus)))
           .map(topic => ({ ...topic, duration: "" })),

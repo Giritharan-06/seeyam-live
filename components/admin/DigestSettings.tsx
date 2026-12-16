@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/db";
-import { getSession, hasSecureAdminConfiguration } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { emailSettings, emailSettingsKey } from "@/lib/lead-email-settings";
 import { mailConfigured } from "@/lib/lead-email";
 import { EmailPreferences, EmailRetry, EmailTest } from "./EmailAutomationForms";
 
 export default async function DigestSettings() {
-  if (!hasSecureAdminConfiguration || (await getSession())?.role !== "ADMIN") return null;
+  if (process.env.SEEYAM_PORTAL !== "marketing" || (await getSession())?.role !== "ADMIN") return null;
   const [setting,logs] = await Promise.all([
     prisma.siteSetting.findUnique({where:{key:emailSettingsKey}}),
     prisma.leadMail.findMany({take:50,orderBy:{createdAt:"desc"},select:{

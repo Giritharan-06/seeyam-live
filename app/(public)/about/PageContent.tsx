@@ -21,7 +21,7 @@ export default function AboutPage() {
     <>
       <section className="public-banner public-banner--with-photo py-14 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <p className="mb-3 text-sm font-bold text-[#ffb17a]">About SEEYAM Technologies</p>
+          <p className="mb-3 text-sm font-bold text-[#ffb17a]">About SEEYAM</p>
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl">{siteSettings?.about_hero_title || aboutCopy.title}</h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-neutral-200">{siteSettings?.about_hero_subtitle || aboutCopy.introduction}</p>
           <div className="mt-7 flex flex-wrap gap-3">
@@ -29,7 +29,7 @@ export default function AboutPage() {
             <Link href="/branches" className="premiere-outline">Visit our Chennai campus</Link>
           </div>
         </div>
-        <img className="public-banner-photo" src={about?.image || "/images/redesign/about-hero.webp"} alt="" fetchPriority="high" />
+        <img className="public-banner-photo" src={about?.image || "/images/redesign/about-hero.webp"} alt={about?.imageAlt || ""} fetchPriority="high" />
       </section>
       <div className="premiere-container grid gap-5 py-12 md:grid-cols-2">
         <section className="rounded-3xl border border-neutral-200 p-6 sm:p-8">

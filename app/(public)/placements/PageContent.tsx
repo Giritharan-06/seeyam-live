@@ -61,7 +61,7 @@ export default function PlacementsPage() {
               100% Placement Assurance & Alumni Success Stories
             </h1>
             <p className="mt-3 text-slate-300 text-xs sm:text-sm leading-relaxed">
-              Over 50,000+ engineers have built stellar tech careers through Seeyam Technologies.
+              Over 50,000+ engineers have built stellar tech careers through SEEYAM.
               Explore our real graduates, placed companies, salary packages, and testimonials.
             </p>
           </div>

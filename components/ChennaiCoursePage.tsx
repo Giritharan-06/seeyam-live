@@ -48,12 +48,20 @@ export default async function ChennaiCoursePage({ track }: { track: ChennaiTrack
           </div>
           <div className="rounded-2xl bg-neutral-950 p-5 text-white sm:p-6">
             <h3 className="text-lg font-bold">Learning format and batches</h3>
-            <p className="mt-2 text-sm leading-6 text-neutral-200">Ask about classroom training at our Chennai campus and live online options.</p>
+            <p className="mt-2 text-sm leading-6 text-neutral-200">Compare classroom training in Thoraipakkam, Chennai and instructor-led online training across Tamil Nadu.</p>
             {course && <p className="mt-3 text-sm font-semibold text-[#ffb17a]">{course.duration}</p>}
             <a href={phoneHref(office.phone)} className="mt-4 inline-flex items-center gap-2 text-sm font-bold hover:underline">
               <Phone size={16} aria-hidden="true" /> Contact admissions
             </a>
           </div>
+        </section>
+
+        <section id="online-training" aria-labelledby="online-training-heading" className="scroll-mt-28 rounded-2xl border border-[#ead8c8] bg-[#fff8f1] p-5 sm:p-7">
+          <h2 id="online-training-heading" className="text-xl font-extrabold text-stone-900">Online {guide.label} training across Tamil Nadu</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-stone-700">
+            Learners in Coimbatore, Madurai, Trichy, Salem and elsewhere in Tamil Nadu can ask admissions about live online batches taught from Chennai. Confirm your class schedule, available recordings and project support before joining.
+          </p>
+          <Link href="/contact" className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#913400] hover:underline">Ask about live online batches <ArrowRight size={15} aria-hidden="true" /></Link>
         </section>
 
         {course?.syllabus.length ? (
@@ -112,6 +120,8 @@ export default async function ChennaiCoursePage({ track }: { track: ChennaiTrack
           <Link href={chennaiCourses[track === "analytics" ? "marketing" : "analytics"].path}>Compare the other Chennai course</Link>
           <a href={office.maps}>Get directions to campus</a>
           <Link href="/courses">Browse all courses</Link>
+          <Link href="/resources#questions">Practise interview questions</Link>
+          <Link href={isAnalytics ? "/blog/how-to-become-a-data-analyst" : "/blog/how-to-become-a-digital-marketer"}>Read the beginner career guide</Link>
         </nav>
       </div>
     </>

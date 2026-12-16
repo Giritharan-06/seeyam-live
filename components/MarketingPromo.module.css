@@ -1,0 +1,44 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 3svh, 1.75rem);
+  padding: clamp(1.25rem, 4svh, 2.5rem) clamp(1rem, 5vw, 5rem);
+  background: radial-gradient(ellipse at bottom, #ffead6, transparent 72%), #fff5eb;
+}
+
+.frame {
+  --video-ratio: 0.5625;
+  position: relative;
+  width: min(100%, 76rem, calc(72svh * var(--video-ratio)));
+  aspect-ratio: var(--video-ratio);
+  overflow: hidden;
+  border-radius: clamp(.85rem, 2vw, 1.75rem);
+  background: #2c211b;
+  box-shadow: 0 1.15rem 2rem rgb(110 58 25 / 18%), 0 .35rem .65rem rgb(78 42 21 / 11%);
+}
+
+.frame img,
+.frame video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.frame video[data-playing="false"] { opacity: 0; }
+
+@media (min-width: 601px) {
+  .frame { --video-ratio: 1; }
+}
+
+@media (min-width: 1024px) {
+  .section { padding-inline: 4vw; }
+
+  .frame {
+    --video-ratio: calc(16 / 9);
+    width: min(100%, calc(96svh * var(--video-ratio)));
+  }
+}

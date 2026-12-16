@@ -1,4 +1,5 @@
 import "server-only";
+import { displayBrand } from "./display-brand";
 import type { Metadata } from "next";
 import { readSeo } from "./seo-store";
 import { parseStructuredData, publicPath, type SeoTarget } from "./seo-fields";
@@ -13,20 +14,35 @@ export const siteOrigin = SITE_ORIGIN;
 export const absoluteUrl = (path: string) => new URL(path, siteOrigin).href;
 
 const staticTargets: SeoTarget[] = [
-  { path: "/", title: "Seeyam Technologies | Premier Data Analytics, Digital Marketing & Placement Institute", description: "Learn Data Analytics, Power BI, SQL, Python and Digital Marketing through practical projects and mentor guidance." },
-  { path: "/gallery", title: "Training gallery | Seeyam Technologies", description: "Browse photos from Seeyam training and campus events." },
-  { path: "/trainers", title: "Our trainers | Seeyam Technologies", description: "Meet the instructors teaching at Seeyam." },
-  { path: "/about", title: "About Seeyam Technologies", description: "Meet Seeyam Technologies and learn about our approach to IT training and career support." },
-  { path: "/courses", title: "IT Training Courses at Seeyam Technologies", description: "Compare Data Analytics, Business Intelligence and Digital Marketing courses, schedules and learning formats." },
-  { path: "/placements", title: "Placement Support and Student Careers", description: "Explore student career stories, interview preparation and placement support at Seeyam Technologies." },
-  { path: "/branches", title: "SEEYAM Training Campus in Thoraipakkam", description: "Find SEEYAM’s Thoraipakkam training campus in Chennai, get directions and contact admissions." },
-  { path: "/reviews", title: "Student Reviews of Seeyam Technologies", description: "Read about students’ experiences with training, mentoring and career preparation." },
-  { path: "/blog", title: "IT Training and Career Insights", description: "Read Seeyam Technologies articles on analytics, marketing, technology and career development." },
-  { path: "/resources", title: "Free IT Training Resources", description: "Find study materials, resume templates and interview practice resources." },
-  { path: "/resources/sql-compiler", title: "Online SQL Practice Compiler", description: "Practise SQL queries in an interactive browser workspace." },
-  { path: "/contact", title: "Contact Seeyam Technologies", description: "Ask about courses, upcoming batches and campus visits." },
+  { path: "/", title: "Software Training Institute in Chennai | SEEYAM", description: "Learn Data Analytics and Digital Marketing at SEEYAM in Thoraipakkam, Chennai. Compare classroom and live online IT courses across Tamil Nadu." },
+  { path: "/gallery", title: "Chennai Training Campus Gallery", description: "Browse photos from SEEYAM’s training sessions and campus events in Chennai." },
+  { path: "/trainers", title: "Meet Our Analytics and Marketing Trainers in Chennai", description: "Meet the people who teach Data Analytics and Digital Marketing at SEEYAM in Chennai and live online." },
+  { path: "/about", title: "About SEEYAM’s IT Training Institute in Chennai", description: "Learn how SEEYAM teaches software and digital skills through hands-on projects, mentoring and career preparation in Chennai." },
+  { path: "/courses", title: "IT Courses in Chennai and Online in Tamil Nadu", description: "Compare Data Analytics and Digital Marketing courses in Chennai. Explore syllabuses, live online options and placement assistance for graduates." },
+  { path: "/placements", title: "IT Course Placement Assistance in Chennai", description: "Explore SEEYAM’s career support in Chennai, including résumé preparation, interview practice and student career stories." },
+  { path: "/branches", title: "IT Training Campus in Thoraipakkam, Chennai", description: "Find SEEYAM’s Chennai campus on OMR in Thoraipakkam. Get directions and ask about classroom training and campus visits." },
+  { path: "/reviews", title: "Student Reviews of SEEYAM Chennai", description: "Read what learners say about SEEYAM’s courses, mentors and career preparation in Chennai and online." },
+  { path: "/blog", title: "Data Analytics and Digital Marketing Career Guides", description: "Read practical learning and career guides for data analysts and digital marketers in Chennai and across Tamil Nadu." },
+  { path: "/resources", title: "Free Résumé Templates and Interview Practice", description: "Download editable Word résumés and practise Data Analytics, SQL, Power BI and Digital Marketing interview questions. Free resources from SEEYAM Chennai." },
+  { path: "/resources/sql-compiler", title: "Free Online SQL Compiler and Practice Lab", description: "Practise joins, aggregations and window functions in a browser-based SQL editor with sample datasets from SEEYAM Chennai." },
+  { path: "/contact", title: "Contact SEEYAM Admissions in Chennai", description: "Ask SEEYAM’s Chennai admissions team about course fees, classroom and live online options, upcoming batches or a campus visit." },
   ...Object.values(chennaiCourses).map(({ path, title, description }) => ({ path, title, description })),
 ].map(target => ({ ...target, kind: "page" }));
+
+const staticTopics: Readonly<Record<string, string[]>> = {
+  "/": ["software training institute in Chennai", "IT training institute in Chennai", "professional training institute Chennai"],
+  "/courses": ["IT courses in Chennai", "IT courses for freshers in Chennai", "IT courses after graduation in Chennai", "online IT courses Tamil Nadu", "IT courses with placement assistance Chennai"],
+  "/about": ["IT training in Thoraipakkam", "software skills training Chennai"],
+  "/gallery": ["SEEYAM Chennai campus photos", "Thoraipakkam classroom training"],
+  "/trainers": ["data analytics trainers Chennai", "digital marketing mentors Chennai"],
+  "/placements": ["IT courses with placement assistance Chennai", "mock interview preparation Chennai"],
+  "/branches": ["Chennai training campus", "Thoraipakkam IT training institute"],
+  "/reviews": ["SEEYAM Chennai reviews", "SEEYAM learner experiences"],
+  "/blog": ["data analytics for beginners", "digital marketing for beginners", "IT career guides Tamil Nadu"],
+  "/resources": ["data analyst résumé template", "digital marketing interview questions", "Power BI interview practice", "SQL interview practice"],
+  "/resources/sql-compiler": ["online SQL compiler", "SQL query practice", "SQL for data analytics"],
+  "/contact": ["SEEYAM Chennai contact", "IT course fees Chennai", "Thoraipakkam training admissions"],
+};
 
 export async function getSeoTargets(): Promise<SeoTarget[]> {
   const [courses, branches, pages] = await Promise.all([publicCatalog.getCourses(), publicCatalog.getBranches(), getAllPages()]);
@@ -52,17 +68,17 @@ export function plainText(html: string) {
 }
 
 export async function getPageSeo(path: string) {
-  return (await readSeo())?.pages.find(page => page.path === path)?.fields;
+  return displayBrand((await readSeo())?.pages.find(page => page.path === path)?.fields);
 }
 
 export async function getStaticSeoMetadata(path: string) {
   const target = staticTargets.find(page => page.path === path);
   if (!target) throw new Error("Missing SEO defaults for " + path);
   const guide = Object.values(chennaiCourses).find(course => course.path === path);
-  return withPageSeo(path, target, guide ? {
-    keywords: [...guide.keywords],
-    openGraph: { images: [{ url: absoluteUrl(guide.image) }] },
-  } : undefined);
+  return withPageSeo(path, target, {
+    keywords: guide ? [...guide.keywords] : staticTopics[path],
+    openGraph: guide ? { images: [{ url: absoluteUrl(guide.image) }] } : undefined,
+  });
 }
 
 export async function withPageSeo(path: string, defaults: { title: string; description: string }, base: Metadata = {}): Promise<Metadata> {
@@ -71,6 +87,7 @@ export async function withPageSeo(path: string, defaults: { title: string; descr
   const description = fields?.description || defaults.description;
   const canonical = absoluteUrl(fields?.canonical || path);
   const index = fields?.indexing !== "noindex";
+  const follow = fields?.follow !== "nofollow";
   const image = fields?.socialImage ? [{ url: absoluteUrl(fields.socialImage), alt: fields.imageAlt || undefined }] : undefined;
   const fallbackImages = base.openGraph?.images;
   const featuredImages = Array.isArray(fallbackImages) && fields?.imageAlt
@@ -78,20 +95,21 @@ export async function withPageSeo(path: string, defaults: { title: string; descr
     : fallbackImages;
   const socialTitle = fields?.ogTitle || title;
   const socialDescription = fields?.ogDescription || description;
+  const twitterImages = fields?.twitterImage ? [{url:absoluteUrl(fields.twitterImage),alt:fields.imageAlt || undefined}] : image || featuredImages;
 
   return {
     ...base,
     title: fields?.title || path === "/" ? { absolute: title } : title,
     description,
-    keywords: fields?.focusKeywords ? fields.focusKeywords.split(",").map(keyword => keyword.trim()).filter(Boolean) : base.keywords,
+    keywords: fields?.focusKeywords ? fields.focusKeywords.split(",").map(keyword => keyword.trim()).filter(Boolean) : base.keywords || [defaults.title],
     alternates: { ...base.alternates, canonical },
-    robots: { index, follow: true, googleBot: { index, follow: true } },
+    robots: { index, follow, googleBot: { index, follow } },
     openGraph: {
-      type: "website", siteName: "Seeyam Technologies", locale: "en_IN",
+      type: "website", siteName: "SEEYAM", locale: "en_IN",
       ...base.openGraph, url: canonical, title: socialTitle, description: socialDescription,
       images: image || featuredImages,
     },
-    twitter: { card: image || featuredImages ? "summary_large_image" : "summary", title: socialTitle, description: socialDescription, images: image || featuredImages },
+    twitter: { card: twitterImages ? "summary_large_image" : "summary", title: fields?.twitterTitle || socialTitle, description: fields?.twitterDescription || socialDescription, images: twitterImages },
   };
 }
 

@@ -13,15 +13,27 @@ export async function editContent(
 ) {
   try {
     await change(kind, id, version, action, values);
+    let refreshPending = false;
     if (action === "publish" || action === "unpublish" || action === "rollback") {
       revalidateTag(tag);
       if (kind === "seo") revalidateTag("seeyam-seo");
       revalidatePath("/", "layout");
+      const origin = process.env.CMS_PUBLIC_ORIGIN;
+      const secret = process.env.CMS_REVALIDATION_SECRET;
+      if (origin && secret) {
+        try {
+          const result = await fetch(new URL("/api/content-revalidate", origin), {
+            method:"POST", headers:{authorization:"Bearer "+secret},
+            redirect:"error", signal:AbortSignal.timeout(4000),
+          });
+          refreshPending = !result.ok;
+        } catch { refreshPending = true; }
+      }
     }
     revalidatePath("/admin/website-content");
     return {
       ok: true,
-      message:
+      message: refreshPending ? "Change saved. Immediate public cache refresh failed." :
         action === "save"
           ? "Draft saved."
           : action === "publish"
@@ -52,7 +64,7 @@ export async function removeMedia(id: string) {
     return {
       ok: false,
       message:
-        "This image may be referenced by a draft, live page, or published revision.",
+        "Unable to delete this image. It may be referenced by a draft, live page or published revision.",
     };
   }
 }

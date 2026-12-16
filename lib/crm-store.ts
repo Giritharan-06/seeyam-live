@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import type { Lead, PrismaClient, Prisma } from "@prisma/client";
+import { emailSettings, emailSettingsKey } from "./lead-email-settings";
+import { Prisma, type Lead, type PrismaClient } from "@prisma/client";
 import {
   INITIAL_HERO_MEDIA,
   type HeroMediaSettings,
   type LeadData,
 } from "./mock-data";
 import type { mockDb } from "./mock-db";
-import { emailSettings, emailSettingsKey } from "./lead-email-settings";
 
 function lead(row: Lead): LeadData {
   return {
@@ -61,16 +61,18 @@ export function crmStore(p: PrismaClient) {
       const row = await p.lead.findUnique({ where: { id } });
       return row ? lead(row) : undefined;
     },
-    getLeads: async (params: Parameters<typeof mockDb.getLeads>[0] = {}) => {
+    getLeads: async (params: (NonNullable<Parameters<typeof mockDb.getLeads>[0]> & {sort?:"newest"|"oldest"}) = {}, ids?: string[]) => {
       const {
         status,
         branchId,
         courseId,
         search,
+        sort,
         page = 1,
         pageSize = 10,
       } = params;
       const where: Prisma.LeadWhereInput = {
+        id: ids && {in:ids},
         status: status === "ALL" ? undefined : (status as LeadData["status"]),
         branchId: branchId === "ALL" ? undefined : branchId,
         courseId: courseId === "ALL" ? undefined : courseId,
@@ -85,7 +87,7 @@ export function crmStore(p: PrismaClient) {
           where,
           skip: (page - 1) * pageSize,
           take: pageSize,
-          orderBy: { createdAt: "desc" },
+          orderBy: [{ createdAt: sort === "oldest" ? "asc" : "desc" }, {id:"asc"}],
         }),
         p.lead.count({ where }),
       ]);
@@ -98,9 +100,10 @@ export function crmStore(p: PrismaClient) {
     },
     createLead: async ({
       initialNote,
+      metadata,
       emailAlert,
       ...d
-    }: Parameters<typeof mockDb.createLead>[0] & { emailAlert?: boolean }) => {
+    }: Parameters<typeof mockDb.createLead>[0] & {metadata?: Prisma.InputJsonObject; reason?: LeadData["reason"];emailAlert?:boolean}) => {
       const email = d.email.trim().toLowerCase();
       return p.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${email + "|" + d.courseId},0))`;
@@ -125,34 +128,32 @@ export function crmStore(p: PrismaClient) {
           );
         }
         const created = await tx.lead.create({
-          data: { ...d, email, notes: [note(initialNote || "Inquiry received", "System")] },
-        });
-        if (!emailAlert) return lead(created);
-
-        const stored = await tx.siteSetting.findUnique({ where: { key: emailSettingsKey } });
-        const settings = emailSettings(stored?.value);
-        if (!settings.instant) return lead(created);
-
-        const course = d.courseId ? await tx.course.findUnique({ where: { id: d.courseId }, select: { title: true } }) : null;
-        const mailJobId = "lead-alert-" + created.id;
-        await tx.leadMail.create({
-          data: {
-            id: mailJobId,
-            kind: "instant",
-            payload: {
-              to: settings.recipients,
-              subject: "New SEEYAM enquiry",
-              text: [
-                "Name: " + created.fullName,
-                "Email: " + created.email,
-                "Phone: " + created.phone,
-                "Course: " + (course?.title || "Unspecified"),
-                "Source: " + (created.source || "Website"),
-              ].join("\n"),
+            data: {
+              ...d,
+              email,
+              notes: [note(initialNote || "Inquiry received", "System")],
             },
-          },
-        });
-        return { ...lead(created), mailJobId };
+          });
+        if (metadata) await tx.siteSetting.create({data:{key:"leadContext:"+created.id,value:metadata}});
+        if (emailAlert) {
+          const settings = emailSettings((await tx.siteSetting.findUnique({where:{key:emailSettingsKey}}))?.value);
+          if (settings.instant) {
+            const course = await tx.course.findUnique({where:{id:d.courseId},select:{title:true}});
+            const location = [metadata?.city,metadata?.district,metadata?.state].filter(Boolean).join(", ");
+            await tx.leadMail.create({data:{
+              id:"lead-alert-"+created.id,kind:"instant",
+              payload:{to:settings.recipients,subject:"New SEEYAM enquiry",
+                text:[
+                  "Name: "+created.fullName,"Email: "+created.email,"Phone: "+created.phone,
+                  "Course: "+(course?.title || "Unspecified"),"Location: "+(location || "Unspecified"),
+                  "Source: "+(created.source || "Website"),
+                  "Time (Chennai): "+created.createdAt.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}),
+                ].join("\n")},
+            }});
+            return {...lead(created),createdFresh:true,mailJobId:"lead-alert-"+created.id};
+          }
+        }
+        return {...lead(created),createdFresh:true};
       });
     },
     updateLeadStatus: (
@@ -163,36 +164,59 @@ export function crmStore(p: PrismaClient) {
     ) => editLead(id, author, text, status),
     addLeadNote: (id: string, text: string, author = "Counselor") =>
       editLead(id, author, text),
-    getStats: async () => {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+    getStats: async (ids?: string[]) => {
+        const scope = {id: ids && {in:ids}};
+      const day = new Date(Date.now() + 19800000).toISOString().slice(0,10);
+      const today = new Date(day + "T00:00:00+05:30");
       const [
         totalLeads,
         newToday,
         totalEnrolled,
         inPipeline,
-        activeBatches,
-        totalCourses,
-        totalBranches,
+        uncontacted,
+        contacted,
+        due,
       ] = await p.$transaction([
-        p.lead.count(),
-        p.lead.count({ where: { createdAt: { gte: today } } }),
-        p.lead.count({ where: { status: "ENROLLED" } }),
+        p.lead.count({where:scope}),
+        p.lead.count({ where: { ...scope, createdAt: { gte: today } } }),
+        p.lead.count({ where: { ...scope, status: "ENROLLED" } }),
         p.lead.count({
-          where: { status: { in: ["CONTACTED", "COUNSELING"] } },
+          where: { ...scope, status: { in: ["CONTACTED", "COUNSELING"] } },
         }),
-        p.batch.count({ where: { status: { in: ["ONGOING", "UPCOMING"] } } }),
-        p.course.count(),
-        p.branch.count(),
+        p.lead.count({where:{...scope,status:"NEW"}}),
+        p.lead.count({where:{...scope,status:"CONTACTED"}}),
+        p.siteSetting.findMany({where:{key:ids ? {in:ids.map(id=>"leadFollowUp:"+id)} : {startsWith:"leadFollowUp:"}},select:{value:true}}),
+      ]);
+      const scopedRows = ids ? Prisma.sql`l.id = ANY(${ids}::text[])` : Prisma.sql`TRUE`;
+      const [courses, sources, locations, trend] = await Promise.all([
+        p.lead.groupBy({where:scope,by:["courseId"],orderBy:{courseId:"asc"},_count:{_all:true}}),
+        p.lead.groupBy({where:scope,by:["source"],orderBy:{source:"asc"},_count:{_all:true}}),
+        p.$queryRaw<{label:string;count:number}[]>`
+          SELECT s.value->>'city' AS label, count(*)::int AS count
+          FROM leads l JOIN site_settings s ON s.key = 'leadContext:' || l.id
+          WHERE ${scopedRows} AND NULLIF(s.value->>'city','') IS NOT NULL
+          GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 8
+        `,
+        p.$queryRaw<{day:string;label:string|null;count:number}[]>`
+          SELECT to_char(l."createdAt" + interval '330 minutes', 'YYYY-MM-DD') AS day,
+            l."courseId" AS label, count(*)::int AS count
+          FROM leads l
+          WHERE ${scopedRows} AND l."createdAt" >= ${new Date(+today - 6*86400000)}
+          GROUP BY 1,2 ORDER BY 1,2
+        `,
       ]);
       return {
         totalLeads,
         newToday,
         totalEnrolled,
         inPipeline,
-        activeBatches,
-        totalCourses,
-        totalBranches,
+        uncontacted,
+        contacted,
+        overdue: due.filter(row => typeof row.value === "string" && row.value < day).length,
+        courses: courses.map(row => ({label:row.courseId, count:row._count._all})),
+        sources: sources.map(row => ({label:row.source, count:row._count._all})),
+        locations,
+        trend,
         conversionRate:
           (totalLeads ? (100 * totalEnrolled) / totalLeads : 0).toFixed(1) +
           "%",

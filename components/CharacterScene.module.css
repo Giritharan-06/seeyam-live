@@ -1,0 +1,16 @@
+.scene { position:relative; isolation:isolate; overflow:hidden; min-width:0; background:radial-gradient(ellipse at 63% 69%,#8a4826a6,transparent 64%),radial-gradient(circle,#ffb47745 1px,transparent 1.5px) 0 0/17px 17px,linear-gradient(125deg,#211915,#382118); }
+.scene img { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:70%; height:95%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 12px 25px #17110e8a); }
+.orbit { position:absolute; inset:16% 14%; border:1px solid #fd9f5b66; border-radius:50%; transform:rotate(-16deg); box-shadow:0 0 25px #ff7a2d25; }
+.element { position:absolute; display:grid; place-items:center; width:clamp(1.7rem,4vw,3.15rem); aspect-ratio:1; border-radius:.7rem; background:#ffd8ae; color:#80320e; box-shadow:0 7px 15px #1b120c66; animation:drift 2s ease-in-out infinite alternate; }
+.element svg { width:52%; height:52%; }
+.element:nth-of-type(1) { top:22%; left:13%; background:#c0f1e8; color:#146554; }
+.element:nth-of-type(2) { top:15%; right:12%; background:#f7cdff; color:#6f337d; animation-delay:-1s; }
+.element:nth-of-type(3) { bottom:19%; right:11%; background:#bedbff; color:#205d99; animation-delay:-2s; }
+.element:nth-of-type(4) { bottom:18%; left:13%; background:#ffe5ac; color:#904f0b; animation-delay:-2.9s; }
+.courses { height:clamp(13rem,44vw,24rem); margin-top:1.25rem; }
+.resources { min-height:12rem; }
+.contact { min-height:10rem; background:radial-gradient(ellipse at 70% 66%,#f6c9aa,transparent 65%),radial-gradient(circle,#de9a6d54 1px,transparent 1.5px) 0 0/16px 16px,#fff2e8; }
+@media(min-width:768px){.resources{position:absolute;inset:0 0 0 auto;width:34%}.contact{position:absolute;inset:0 0 0 auto;width:41%;min-height:0}}
+@media(min-width:1024px){.courses{position:absolute;inset:0 0 0 auto;width:45%;height:100%;margin:0;mask-image:linear-gradient(90deg,transparent,#000 16%)}}
+@keyframes drift{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-10px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.element{animation:none}}

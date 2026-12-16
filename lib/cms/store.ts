@@ -18,7 +18,7 @@ import type { Prisma } from "@prisma/client";
 
 export async function cmsAdmin() {
   const user = await getSession();
-  if (!hasSecureAdminConfiguration || user?.role !== "ADMIN")
+  if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || user?.role !== "ADMIN")
     throw Error("Administrator sign-in required.");
   return user;
 }

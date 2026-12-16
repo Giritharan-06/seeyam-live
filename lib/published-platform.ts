@@ -4,6 +4,7 @@ import { publishedItems } from "./cms/store";
 import { applyContent } from "./cms/public";
 import { getFallbackPlatformData, getSiteSettings } from "./wordpress";
 import type { FAQData } from "./mock-data";
+import { displayBrand } from "./display-brand";
 
 export async function getBasePlatform(): Promise<AllPlatformDataResponse> {
   const [
@@ -94,7 +95,7 @@ export type PublicPlatformData = Omit<AllPlatformDataResponse, "courses"> & {
 
 export async function getPublishedPlatform(): Promise<PublicPlatformData> {
   const [base, items] = await Promise.all([getBasePlatform().catch(() => ({...getFallbackPlatformData(),courses:[],reviews:[],placements:[],batches:[],branches:[]})), publishedItems()]);
-  const published = applyContent(base,items);
+  const published = displayBrand(applyContent(base,items));
   return {
     ...published,
     courses: published.courses.map(({ price, ...course }) => course),

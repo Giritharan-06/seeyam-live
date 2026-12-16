@@ -1,9 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarCheck } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, CalendarCheck, Layers, ShieldCheck } from "lucide-react";
 import { usePlatformData } from "./PlatformDataContext";
 import { useLeadModal } from "./LeadModalContext";
+import styles from "./Hero.module.css";
+
+const trainingPhoto = "/images/redesign/hero-training-learners.webp";
+const trainingPhotoMobile = "/images/redesign/hero-training-learners-640.webp";
+const trainingPhotoAlt = "Three learners wearing glasses at a laptop in a SEEYAM training room";
+const builtInHeroImages = new Set([
+  "/images/redesign/hero-character-3d.webp",
+  "/images/redesign/hero-training-team.webp",
+  "/images/redesign/hero-training-team-640.webp",
+  trainingPhoto,
+  trainingPhotoMobile,
+]);
 
 export default function Hero() {
   const { cms } = usePlatformData();
@@ -14,15 +26,16 @@ export default function Hero() {
   const analytics = home?.analytics || "Data Analytics";
   const marketing = (home?.marketing || "Digital Marketing").replace(/[.!?]+$/, "");
   const description = home?.description || `Build skills in ${analytics} with Power BI, SQL and Python, or explore ${marketing} with SEO and paid ads. Learn through projects with guidance from mentors.`;
+  const imageOverride = home?.image;
+  const customImage = imageOverride && !builtInHeroImages.has(imageOverride) ? imageOverride : undefined;
   return (
-    <section className="hero-section premiere-hero">
-      <img src={home?.image || "/images/redesign/charcoal-hero.webp"} alt="" width={1440} height={960} fetchPriority="high" className="premiere-hero-image" />
-      {home?.background && <img src={home.background} alt="" className="premiere-hero-texture" />}
+    <section className={`hero-section premiere-hero ${styles.hero}`}
+      style={home?.background ? {backgroundImage:`url(${JSON.stringify(home.background)})`,backgroundSize:"cover",backgroundPosition:"center"}:undefined}>
       <div className="premiere-container premiere-hero-content">
         <div className="premiere-hero-copy">
           <h1 className="text-[clamp(2.05rem,4.25vw,3.85rem)] font-black leading-[1.04] tracking-tight">
             {home?.headline || "Software Training"}
-            <span className="mt-1 block font-serif font-medium italic tracking-normal text-[#ff994f]">
+            <span className={styles.headingAccent}>
               {home?.headlineAccent || "Institute in Chennai"}
             </span>
           </h1>
@@ -36,7 +49,22 @@ export default function Hero() {
               <button type="button" className="premiere-outline" onClick={() => openLeadModal(undefined, undefined, "DEMO_VIDEO")}><CalendarCheck size={17} aria-hidden="true" /> {demoLabel}</button>
             )}
           </div>
+          <ul className={styles.highlights} aria-label="Training highlights">
+            <li><BriefcaseBusiness aria-hidden="true" /><span>Industry Mentors</span></li>
+            <li><Layers aria-hidden="true" /><span>Real Projects</span></li>
+            <li><ShieldCheck aria-hidden="true" /><span>Placement Support</span></li>
+          </ul>
         </div>
+        <picture className={styles.photo}>
+          {!customImage && <source media="(max-width: 520px)" srcSet={`${trainingPhotoMobile} 640w, ${trainingPhoto} 1200w`} sizes="calc(100vw - 32px)" />}
+          <img
+            src={customImage || trainingPhoto}
+            alt={customImage ? home?.imageAlt || "" : trainingPhotoAlt}
+            width={1200}
+            height={960}
+            fetchPriority="high"
+          />
+        </picture>
       </div>
     </section>
   );

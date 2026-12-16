@@ -27,14 +27,14 @@ const DEFAULT_FAQS: FAQItem[] = [
   {
     id: "faq-1",
     category: "placements",
-    question: "Does Seeyam Technologies provide a 100% placement guarantee?",
+    question: "Does SEEYAM provide a 100% placement guarantee?",
     answer:
-      "Yes. Seeyam Technologies provides comprehensive 100% placement assistance backed by over 200+ hiring partners across Chennai, Bangalore, and Hyderabad. Our dedicated placement cell conducts mock technical interviews, resume building sessions, and direct campus recruitment drives until you secure a verified job offer.",
+      "Yes. SEEYAM provides comprehensive 100% placement assistance backed by over 200+ hiring partners across Chennai, Bangalore, and Hyderabad. Our dedicated placement cell conducts mock technical interviews, resume building sessions, and direct campus recruitment drives until you secure a verified job offer.",
   },
   {
     id: "faq-2",
     category: "placements",
-    question: "What is the average salary package for graduates from Seeyam Technologies?",
+    question: "What is the average salary package for graduates from SEEYAM?",
     answer:
       "Our graduates secure entry to mid-level IT packages ranging between ₹4.5 LPA and ₹24.5 LPA, with an overall average CTC of ₹8.2 LPA. Candidates with previous non-IT experience or tech transitions often secure packages above ₹10 LPA in Full Stack Development and Cloud DevOps roles.",
   },
@@ -43,7 +43,7 @@ const DEFAULT_FAQS: FAQItem[] = [
     category: "curriculum",
     question: "Can beginners or non-IT background students enroll in software courses?",
     answer:
-      "Absolutely. All courses at Seeyam Technologies start from fundamental programming basics and step-by-step logic building before advancing to enterprise frameworks. Over 40% of our successful alumni transitioned from non-IT backgrounds like Mechanical, Civil, Commerce, and Arts degrees.",
+      "Absolutely. All courses at SEEYAM start from fundamental programming basics and step-by-step logic building before advancing to enterprise frameworks. Over 40% of our successful alumni transitioned from non-IT backgrounds like Mechanical, Civil, Commerce, and Arts degrees.",
   },
   {
     id: "faq-4",
@@ -64,7 +64,7 @@ const DEFAULT_FAQS: FAQItem[] = [
     category: "admissions",
     question: "Is there an option for zero-cost EMI or installment fee payment?",
     answer:
-      "Yes. Seeyam Technologies provides flexible payment options including zero-cost monthly installments (EMI) and milestone-based fee schedules to make top-tier IT training accessible to all deserving students.",
+      "Yes. SEEYAM provides flexible payment options including zero-cost monthly installments (EMI) and milestone-based fee schedules to make top-tier IT training accessible to all deserving students.",
   },
 ];
 

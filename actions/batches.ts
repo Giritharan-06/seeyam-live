@@ -24,7 +24,7 @@ export async function createBatch(formData: BatchCreateInput): Promise<ActionRes
     if (!validated.success) {
       return {
         success: false,
-        message: validated.error.errors[0]?.message || "Please fill all required batch fields properly.",
+        message: validated.error.issues[0]?.message || "Please fill all required batch fields properly.",
       };
     }
 

@@ -22,6 +22,65 @@ export interface BlogPost {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "how-to-become-a-data-analyst",
+    title: "How to Become a Data Analyst in Chennai",
+    summary: "A beginner roadmap for graduates in Chennai and Tamil Nadu. Learn what a data analyst does, when to use Excel, SQL or Python, and how to build a first portfolio project.",
+    author: "SEEYAM Editorial Team",
+    authorRole: "Training and career resources",
+    publishedDate: "2026-12-16",
+    readTime: "4 min read",
+    category: "Data Analytics",
+    targetCourseId: "course-da-mastery",
+    targetCourseTitle: "Data Analytics Master Program",
+    sections: [
+      { heading: "What does a data analyst do?", body: [
+        "Analysts turn questions about a business into evidence that helps someone decide what to do. You might compare sales across stores, explain why customer sign-ups changed or build a report that lets another team explore the same question.",
+        "A beginner needs to define the metric, inspect data quality, explain assumptions and communicate one useful recommendation. A clear explanation of the result is as important as constructing the query.",
+      ] },
+      { heading: "Excel vs SQL vs Python for beginners", body: [
+        "Use Excel to inspect a small dataset, build a pivot table and check totals quickly. Learn SQL to combine tables and calculate metrics at a consistent grain. Add Python when you need to repeat a cleaning or analysis workflow.",
+        "A dashboard tool such as Power BI lets you build a model, define calculations and share visual findings. Start with spreadsheets and dashboard tools if coding is new to you, then add SQL and Python as the work calls for them.",
+      ] },
+      { heading: "Build a data analytics project after graduation", body: [
+        "Choose a publicly usable sales dataset and write one question, such as which product categories account for most of the returns. Show your source, how you handled missing values, and one check that confirms your results.",
+        "Publish a small dashboard or report with two supported findings. Practise explaining a limitation and a next step. This portfolio format can help when exploring reporting, business intelligence or junior analyst roles.",
+      ] },
+      { heading: "Choose classroom or live online training", body: [
+        "Compare the course syllabus, expected practice hours, and the kind of feedback you will receive. Ask the Chennai campus team about classroom or weekend availability, or ask about live online batches if you are based elsewhere in Tamil Nadu.",
+      ] },
+    ],
+  },
+  {
+    slug: "how-to-become-a-digital-marketer",
+    title: "How to Become a Digital Marketer in Chennai",
+    summary: "A beginner career guide for Chennai and Tamil Nadu covering SEO, Google Ads, Meta Ads, campaign measurement and a first digital marketing project.",
+    author: "SEEYAM Editorial Team",
+    authorRole: "Training and career resources",
+    publishedDate: "2026-12-16",
+    readTime: "4 min read",
+    category: "Digital Marketing",
+    targetCourseId: "course-digital-marketing",
+    targetCourseTitle: "Digital Marketing & Growth Analytics",
+    sections: [
+      { heading: "Digital marketing skills for freshers", body: [
+        "Start by identifying an audience, writing a clear offer and choosing one action you want visitors to take. Learn to explain how your content, landing page and reporting connect to that action.",
+        "You can begin without writing code. Familiarity with site structure, campaign tracking and spreadsheet reporting helps you work with designers and developers as projects grow.",
+      ] },
+      { heading: "SEO vs Google Ads vs Meta Ads", body: [
+        "SEO helps people discover relevant pages through organic search. It calls for useful content, clear page descriptions and a technically accessible site. Google Ads can reach people through paid placements, including when they search for a product or service.",
+        "Meta Ads can help introduce an offer to relevant audiences on social platforms. Social media marketing also includes non-paid content, community responses and creative testing. Choose channels based on how your audience discovers and evaluates the offer.",
+      ] },
+      { heading: "Create a beginner digital marketing project", body: [
+        "Pick a local service and draft a landing page with one clear enquiry action. Write a short search campaign brief, a social ad concept and a simple GA4 measurement plan. If you use sample data, make that clear in the case study.",
+        "Show impressions, click rate, enquiries and qualified leads as separate measures. Explain what you would test next and how you would tell whether the change helped.",
+      ] },
+      { heading: "Compare learning paths after graduation", body: [
+        "Entry-level learning can lead toward SEO, paid media, content, social media or reporting roles. Look for a syllabus that includes channel fundamentals and measurement, with opportunities to get feedback on your work.",
+        "Ask about classroom training at the Chennai campus or the schedule for live online classes if you are learning from elsewhere in Tamil Nadu.",
+      ] },
+    ],
+  },
+  {
     slug: "data-analyst-salary-chennai-2026",
     title: "Data Analyst Salary in Chennai (2026 Guide): Freshers vs Experienced Breakdown",
     summary: "Complete 2026 compensation breakdown for Data Analysts in Chennai across OMR, Guindy, and DLF IT Park. Learn entry-level starting packages, tool premiums, and top hiring MNCs.",
@@ -59,9 +118,9 @@ export const BLOG_POSTS: BlogPost[] = [
         ]
       },
       {
-        heading: "How Seeyam Technologies Fast-Tracks Your Placement",
+        heading: "How SEEYAM Fast-Tracks Your Placement",
         body: [
-          "At Seeyam Technologies, our Data Analytics program is tailored for Chennai's top corporate requirements. Students build 6 real-world capstone dashboards deployed live on cloud servers, undergo 10+ mock interview drills, and receive guaranteed placement interviews with our 200+ hiring partner network across Chennai and Bangalore."
+          "At SEEYAM, our Data Analytics program is tailored for Chennai's top corporate requirements. Students build 6 real-world capstone dashboards deployed live on cloud servers, undergo 10+ mock interview drills, and receive guaranteed placement interviews with our 200+ hiring partner network across Chennai and Bangalore."
         ]
       }
     ],
@@ -122,7 +181,7 @@ export const BLOG_POSTS: BlogPost[] = [
     faqs: [
       {
         question: "Is TypeScript mandatory for MERN stack jobs in 2026?",
-        answer: "Yes, almost every modern production codebase now uses TypeScript with React and Node.js. At Seeyam Technologies, TypeScript is taught alongside JavaScript from week 3."
+        answer: "Yes, almost every modern production codebase now uses TypeScript with React and Node.js. At SEEYAM, TypeScript is taught alongside JavaScript from week 3."
       }
     ]
   },

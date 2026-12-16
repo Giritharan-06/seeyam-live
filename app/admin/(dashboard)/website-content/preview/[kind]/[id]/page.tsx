@@ -1,3 +1,4 @@
+import { readKeyword } from "@/lib/technical-seo";
 import { notFound, redirect } from "next/navigation";
 import { documents, modules, publishedItems } from "@/lib/cms/store";
 import { getSession } from "@/lib/auth";
@@ -15,6 +16,9 @@ import CmsDirectory from "@/components/CmsDirectory";
 import EditorialSection from "@/components/EditorialSection";
 import HomeCourseCard from "@/components/HomeCourseCard";
 import CourseSyllabus from "@/components/CourseSyllabus";
+import AboutVideo from "@/components/AboutVideo";
+import CmsKeywordPreview from "@/components/admin/CmsKeywordPreview";
+import { readSeo } from "@/lib/seo-store";
 export const dynamic = "force-dynamic";
 export const metadata = {
   robots: { index: false, follow: false },
@@ -46,7 +50,7 @@ export default async function Preview({
   let content;
   if (kind === "page") content = <EditorialSection value={v}/>;
   if (kind === "home") content = <Home />;
-  if (kind === "about") content = <About />;
+  if (kind === "about") content = <><About /><AboutVideo enabled={v.videoEnabled === "true"} url={v.videoUrl || ""} title={v.videoTitle}/></>;
   if (kind === "contact") content = <Contact />;
   if (kind === "trainer" || kind === "gallery")
     content = <CmsDirectory kind={kind} />;
@@ -105,6 +109,7 @@ export default async function Preview({
       highlights: lines(v.highlights),
       syllabus: modules(v.syllabus),
       image: v.image,
+      imageAlt: v.imageAlt,
       isFeatured: v.featured === "true",
     };
     content = (
@@ -127,11 +132,17 @@ export default async function Preview({
         <p>{v.ogDescription}</p>
       </article>
     );
+  const path = kind === "course" ? "/courses/"+v.slug :
+    kind === "page" || kind === "seo" ? v.path : ({home:"/", about:"/about", contact:"/contact", testimonial:"/reviews", placement:"/placements", trainer:"/trainers", gallery:"/gallery"} as const)[kind];
+  const [seo,mapping] = await Promise.all([readSeo(),path ? readKeyword(path) : undefined]);
+  const storedKeywords = docs.find(row=>row.kind==="seo" && row.draft.path===path)?.draft.focusKeywords;
+  const keywords = mapping?.primary ? [mapping.primary,...mapping.secondary.split(/[,;\n]/)] : (storedKeywords ?? seo?.pages.find(row=>row.path===path)?.fields.focusKeywords ?? "").split(/[,;\n]/);
   return (
     <main>
       <h1 className="bg-indigo-900 p-3 text-center text-white">
         Private preview · saved draft
       </h1>
+      <CmsKeywordPreview values={v} keywords={keywords}/>
       <PlatformDataProvider initial={view}>
         <LeadModalProvider>
           <div inert>{content}</div>

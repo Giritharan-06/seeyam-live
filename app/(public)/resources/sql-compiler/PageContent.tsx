@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { SqlValue } from "sql.js";
 import Link from "next/link";
 import {
   Database,
@@ -64,90 +65,81 @@ const SAMPLE_QUERIES = [
 export default function SqlCompilerPage() {
   const { openLeadModal } = useLeadModal();
   const [query, setQuery] = useState<string>(SAMPLE_QUERIES[0].sql);
-  const [results, setResults] = useState<any[]>(INITIAL_STUDENTS);
-  const [executionTime, setExecutionTime] = useState<number>(14);
+  const seed = INITIAL_STUDENTS.map(student => Object.values(student));
+  const defaultColumns = ["id", "name", "course", "company", "salary_lpa"];
+  const initialRows = () => [...INITIAL_STUDENTS].sort((a, b) => b.salary_lpa - a.salary_lpa)
+    .map(student => [student.id, student.name, student.course, student.company, student.salary_lpa]);
+  const [results, setResults] = useState<SqlValue[][]>(initialRows);
+  const [columns, setColumns] = useState(defaultColumns);
+  const [message, setMessage] = useState("Sample data loaded");
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"results" | "schema">("results");
+  const [running, setRunning] = useState(false);
+  const [editorReady, setEditorReady] = useState(false);
+  const worker = useRef<Worker | null>(null);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Client-side lightweight SQL execution engine
-  const executeQuery = () => {
+  const stopWorker = useCallback(() => {
+    if (timeout.current !== null) clearTimeout(timeout.current);
+    timeout.current = null;
+    worker.current?.terminate();
+    worker.current = null;
+  }, []);
+
+  useEffect(() => {
+    setEditorReady(true);
+    return stopWorker;
+  }, [stopWorker]);
+
+  const executeQuery = (sql: string) => {
+    if (timeout.current !== null) return;
+    if (!sql.trim()) { setError("Enter a SQL statement first."); return; }
     setError(null);
+    setRunning(true);
     const start = performance.now();
-
     try {
-      const cleaned = query.trim();
-      const upper = cleaned.toUpperCase();
-
-      if (!upper.startsWith("SELECT")) {
-        throw new Error("Only SELECT queries are supported in this sandbox playground.");
-      }
-
-      let filtered = [...INITIAL_STUDENTS];
-
-      // Parse WHERE conditions
-      if (upper.includes("WHERE")) {
-        const whereMatch = cleaned.match(/WHERE\s+(.+?)(?:GROUP|ORDER|LIMIT|;|$)/i);
-        if (whereMatch) {
-          const condition = whereMatch[1].trim();
-
-          if (/salary_lpa\s*>=\s*10/i.test(condition)) {
-            filtered = filtered.filter((s) => s.salary_lpa >= 10);
-          } else if (/salary_lpa\s*<\s*10/i.test(condition)) {
-            filtered = filtered.filter((s) => s.salary_lpa < 10);
-          } else if (/campus\s*=\s*'OMR Navalur'/i.test(condition)) {
-            filtered = filtered.filter((s) => s.campus.toLowerCase() === "omr navalur");
-          } else if (/campus\s*=\s*'Velachery'/i.test(condition)) {
-            filtered = filtered.filter((s) => s.campus.toLowerCase() === "velachery");
-          } else if (/company\s*=\s*'(\w+)'/i.test(condition)) {
-            const comp = condition.match(/company\s*=\s*'(\w+)'/i)?.[1];
-            if (comp) filtered = filtered.filter((s) => s.company.toLowerCase() === comp.toLowerCase());
-          }
-        }
-      }
-
-      // Parse GROUP BY course
-      if (upper.includes("GROUP BY COURSE") || upper.includes("GROUP BY")) {
-        const groupMap: Record<string, { count: number; totalSalary: number }> = {};
-        filtered.forEach((s) => {
-          if (!groupMap[s.course]) groupMap[s.course] = { count: 0, totalSalary: 0 };
-          groupMap[s.course].count++;
-          groupMap[s.course].totalSalary += s.salary_lpa;
-        });
-
-        const groupedRows = Object.entries(groupMap).map(([course, data]) => ({
-          course,
-          student_count: data.count,
-          avg_ctc: `${(data.totalSalary / data.count).toFixed(2)} LPA`,
-        }));
-
+      const engine = worker.current ?? new Worker(new URL("../../../../lib/practice-sql.worker.ts", import.meta.url));
+      worker.current = engine;
+      engine.onmessage = ({ data }) => {
+        if (timeout.current !== null) clearTimeout(timeout.current);
+        timeout.current = null;
+        setRunning(false);
+        if (data.error) { setError(data.error); setMessage("Query failed"); setColumns([]); setResults([]); return; }
+        setColumns(data.columns);
+        setResults(data.rows);
         const elapsed = Math.round(performance.now() - start);
-        setExecutionTime(elapsed < 1 ? 4 : elapsed);
-        setResults(groupedRows);
-        return;
-      }
-
-      // Parse ORDER BY
-      if (upper.includes("ORDER BY SALARY_LPA DESC")) {
-        filtered.sort((a, b) => b.salary_lpa - a.salary_lpa);
-      } else if (upper.includes("ORDER BY SALARY_LPA ASC") || upper.includes("ORDER BY SALARY_LPA")) {
-        filtered.sort((a, b) => a.salary_lpa - b.salary_lpa);
-      } else if (upper.includes("ORDER BY NAME")) {
-        filtered.sort((a, b) => a.name.localeCompare(b.name));
-      }
-
-      const elapsed = Math.round(performance.now() - start);
-      setExecutionTime(elapsed < 1 ? 5 : elapsed);
-      setResults(filtered);
-    } catch (err: any) {
-      setError(err.message || "Syntax error in SQL statement. Please verify your query syntax.");
-      setResults([]);
+        const count = data.rows.length;
+        const results = data.truncated ? "First 500 rows shown" : `${count} ${count === 1 ? "row" : "rows"} shown`;
+        const changes = data.changes ? `${data.changes} ${data.changes === 1 ? "row" : "rows"} changed · ` : "";
+        setMessage(`${changes}${results} · ${elapsed} ms`);
+      };
+      engine.onerror = () => {
+        stopWorker();
+        setRunning(false);
+        setError("The practice engine could not run. Try again to reopen the sample database.");
+        setMessage("Query stopped");
+      };
+      timeout.current = setTimeout(() => {
+        stopWorker();
+        setRunning(false);
+        setError("This query took too long. The sample database will reload on the next run.");
+        setMessage("Query stopped");
+      }, 8000);
+      engine.postMessage({ sql, seed });
+    } catch {
+      stopWorker();
+      setRunning(false);
+      setError("Unable to start the browser SQL engine.");
     }
   };
 
   const resetData = () => {
+    stopWorker();
+    setRunning(false);
     setQuery(SAMPLE_QUERIES[0].sql);
-    setResults(INITIAL_STUDENTS);
+    setColumns(defaultColumns);
+    setResults(initialRows());
     setError(null);
+    setMessage("Sample data restored");
   };
 
   return (
@@ -205,8 +197,11 @@ export default function SqlCompilerPage() {
                   <span>Reset</span>
                 </button>
                 <button
-                  onClick={executeQuery}
-                  className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-emerald-500/20 transition-all hover:scale-105"
+                  onClick={() => executeQuery(query)}
+                  disabled={!editorReady}
+                  aria-disabled={running}
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
+                  className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-emerald-500/20 transition-all hover:scale-105 aria-disabled:opacity-50"
                 >
                   <Play className="w-3.5 h-3.5 fill-white" />
                   <span>Run Query (Ctrl + Enter)</span>
@@ -215,17 +210,22 @@ export default function SqlCompilerPage() {
             </div>
 
             <div className="p-4 bg-slate-950">
+              <label htmlFor="sql-query" className="sr-only">SQL query editor</label>
+              <p id="sql-query-hint" className="sr-only">Press Control and Enter, or Command and Enter on a Mac, to run the query.</p>
               <textarea
+                id="sql-query"
+                aria-describedby="sql-query-hint"
                 value={query}
+                disabled={!editorReady}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
                     e.preventDefault();
-                    executeQuery();
+                    executeQuery(query);
                   }
                 }}
                 rows={7}
-                className="w-full bg-transparent font-mono text-xs sm:text-sm text-emerald-300 outline-none resize-y selection:bg-blue-600/40"
+                className="w-full bg-transparent font-mono text-xs sm:text-sm text-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 resize-y selection:bg-blue-600/40"
                 spellCheck={false}
                 placeholder="Write your SQL statement here..."
               />
@@ -239,8 +239,8 @@ export default function SqlCompilerPage() {
 
           {/* Error Message */}
           {error && (
-            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 font-medium" data-card-3d="learning" data-card-density="compact">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+            <div role="alert" className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 font-medium" data-card-3d="learning" data-card-density="compact">
+              <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0 text-red-500" />
               <span>{error}</span>
             </div>
           )}
@@ -250,27 +250,28 @@ export default function SqlCompilerPage() {
             <div className="p-4 bg-white border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Table className="w-4 h-4 text-blue-600" />
-                <h3 className="font-extrabold text-xs sm:text-sm text-[#071938]">Query Execution Output</h3>
+                <h3 id="sql-results-heading" className="font-extrabold text-xs sm:text-sm text-[#071938]">Query Execution Output</h3>
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">
                   {results.length} Rows
                 </span>
               </div>
-              <span className="text-[11px] text-emerald-600 font-mono font-bold">
-                ✓ Executed in {executionTime}ms
+              <span role="status" aria-atomic="true" className="text-[11px] text-emerald-700 font-mono font-bold">
+                {running ? "Running…" : message}
               </span>
             </div>
 
             {results.length === 0 ? (
               <div className="p-10 text-center text-xs text-slate-400">
-                No rows returned. Try running one of the sample queries on the right.
+                {error ? "No results to display." : "No rows returned. Try running one of the sample queries."}
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div role="region" aria-labelledby="sql-results-heading" tabIndex={0} className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-blue-700">
                 <table className="w-full text-left text-xs border-collapse">
+                  <caption className="sr-only">SQL query results</caption>
                   <thead>
                     <tr className="bg-[#F8FAFD] border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
-                      {Object.keys(results[0]).map((key) => (
-                        <th key={key} className="p-3.5 px-4 font-extrabold">
+                      {columns.map((key, index) => (
+                        <th key={index} scope="col" className="p-3.5 px-4 font-extrabold">
                           {key}
                         </th>
                       ))}
@@ -279,9 +280,9 @@ export default function SqlCompilerPage() {
                   <tbody className="divide-y divide-slate-100">
                     {results.map((row, idx) => (
                       <tr key={idx} className="hover:bg-blue-50/40 transition-colors">
-                        {Object.values(row).map((val: any, colIdx) => (
+                        {row.map((val, colIdx) => (
                           <td key={colIdx} className="p-3.5 px-4 font-mono text-[11px] text-slate-800">
-                            {typeof val === "number" ? val.toFixed(1) : String(val)}
+                            {val === null ? "NULL" : val instanceof Uint8Array ? `BLOB (${val.length} bytes)` : String(val)}
                           </td>
                         ))}
                       </tr>
@@ -309,9 +310,12 @@ export default function SqlCompilerPage() {
               {SAMPLE_QUERIES.map((sample, idx) => (
                 <button
                   key={idx}
+                  disabled={!editorReady}
+                  aria-disabled={running}
                   onClick={() => {
+                    if (running) return;
                     setQuery(sample.sql);
-                    setTimeout(executeQuery, 50);
+                    executeQuery(sample.sql);
                   }}
                   className="w-full text-left p-3 rounded-2xl bg-[#F8FAFD] hover:bg-blue-50 hover:border-blue-300 border border-slate-200 transition-all text-xs font-semibold text-slate-800 group"
                 >

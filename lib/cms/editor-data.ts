@@ -29,6 +29,7 @@ export async function editorData() {
     media,
     seo,
     targets,
+    video,
   ] = await Promise.all([
     getBasePlatform(),
     db.getCourses(),
@@ -39,6 +40,7 @@ export async function editorData() {
     listMedia(),
     readSeo(),
     getSeoTargets(),
+    db.getHeroMedia(),
   ]);
   const entries: Entry[] = [];
   function add(kind: Kind, id: string, values: Values) {
@@ -61,6 +63,7 @@ export async function editorData() {
     description: settings.about_hero_subtitle || "",
     mission: settings.about_mission_text || "",
     vision: settings.about_vision_text || "",
+    videoUrl: video.youtubeUrl, videoEnabled:String(Boolean(video.showOnAbout)),videoTitle:video.title,
   });
   const office = contactDetails(settings);
   add("contact", "page", {

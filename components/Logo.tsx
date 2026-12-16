@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import BrandMark from "@/components/BrandMark";
 import { usePlatformData } from "@/components/PlatformDataContext";
 
 interface LogoProps {
@@ -22,28 +23,15 @@ export default function Logo({
   const tagline = siteSettings?.brand_tagline || "IT Training • Certification • Placement";
 
   const sizeDimensions = {
-    sm: { box: "h-8 w-11" },
-    md: { box: "h-10 w-14" },
-    lg: { box: "h-12 w-16" },
-    xl: { box: "h-16 w-20" },
+    sm: "size-10",
+    md: "size-12",
+    lg: "size-14",
+    xl: "size-20",
   };
-
-  const { box } = sizeDimensions[size];
 
   return (
     <div className={`inline-flex items-center gap-2 ${className}`}>
-      {/* SEEYAM lion mark */}
-      <div
-        className={`seeyam-mark ${box} p-0.5 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}
-      >
-        <img
-          src="/seeyam-lion.png"
-          width={512}
-          height={512}
-          alt={showText ? "" : brand1}
-          className="w-full h-full object-contain"
-        />
-      </div>
+      <BrandMark className={`seeyam-mark ${sizeDimensions[size]} motion-safe:transition-transform motion-safe:group-hover:scale-105`} alt={showText ? "" : brand1} />
 
       {showText && (
         <div className="leading-tight">

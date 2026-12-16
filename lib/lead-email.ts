@@ -103,8 +103,8 @@ export async function enqueueLeadDigest(now = new Date()) {
 }
 
 export async function drainLeadMail() {
-  if (!mailConfigured()) return {configured:false,processed:0};
   await enqueueLeadDigest();
+  if (!mailConfigured()) return {configured:false,processed:0};
   const jobs = await prisma.leadMail.findMany({
     where:{state:{in:["pending","failed","sending"]},availableAt:{lte:new Date()}},
     select:{id:true},orderBy:{availableAt:"asc"},take:5,

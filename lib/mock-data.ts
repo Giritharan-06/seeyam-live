@@ -14,6 +14,7 @@ export interface SyllabusModule {
 
 export interface CourseData {
   image?: string;
+  imageAlt?: string;
   languages?: string[];
   id: string;
   title: string;
@@ -129,6 +130,9 @@ export interface LeadNote {
 }
 
 export interface LeadData {
+  assignedName?: string;
+  followUpDate?: string;
+  locationLabel?: string;
   id: string;
   fullName: string;
   email: string;
@@ -162,6 +166,7 @@ export interface ReviewData {
 }
 
 export interface HeroMediaSettings {
+  showOnAbout?: boolean;
   youtubeUrl: string;
   title: string;
   subtitle: string;
@@ -169,8 +174,8 @@ export interface HeroMediaSettings {
 }
 
 export const INITIAL_HERO_MEDIA: HeroMediaSettings = {
-  youtubeUrl: "https://www.youtube.com/watch?v=kqtD5dpn9C8",
-  title: "Inside Seeyam Technologies — Campus Tour & Student Transformations",
+  youtubeUrl: "",
+  title: "Inside SEEYAM — Campus Tour & Student Transformations",
   subtitle: "Watch how our students master real-world software development, cloud infrastructure, and land top-tier tech jobs.",
   badge: "Featured Campus Tour & Masterclass",
 };
@@ -933,7 +938,7 @@ export const MOCK_REVIEWS: ReviewData[] = [
     branchId: "branch-omr",
     rating: 5,
     title: "Life-changing Data Analytics Master Program!",
-    body: "I joined Seeyam Technologies as a non-tech graduate with just basic computer knowledge. The Data Analytics Master Program was structured brilliantly — starting from Excel and Advanced SQL all the way to Power BI and Python for analytics. The trainers had 12+ years of real industry experience and the e-commerce analytics capstone was invaluable. Within 2 months of completing the course, I got placed at Cognizant with an 8.5 LPA package. Highly recommend this institute!",
+    body: "I joined SEEYAM as a non-tech graduate with just basic computer knowledge. The Data Analytics Master Program was structured brilliantly — starting from Excel and Advanced SQL all the way to Power BI and Python for analytics. The trainers had 12+ years of real industry experience and the e-commerce analytics capstone was invaluable. Within 2 months of completing the course, I got placed at Cognizant with an 8.5 LPA package. Highly recommend this institute!",
     completionYear: "2026",
     status: "APPROVED",
     createdAt: "2026-07-15T08:30:00.000Z",
@@ -975,7 +980,7 @@ export const MOCK_REVIEWS: ReviewData[] = [
     branchId: "branch-hitec",
     rating: 5,
     title: "Best Python for Analytics training in Hyderabad, hands down",
-    body: "After comparing 5 different training institutes in Hyderabad, I chose Seeyam Technologies for Python for Data Analytics and it was the best decision. The curriculum covered NumPy, Pandas, Seaborn, exploratory data analysis, and building Streamlit web dashboards. The capstone customer segmentation project was directly praised in my interview at Zomato. Placed with a 12 LPA package as a Junior Analytics Specialist.",
+    body: "After comparing 5 different training institutes in Hyderabad, I chose SEEYAM for Python for Data Analytics and it was the best decision. The curriculum covered NumPy, Pandas, Seaborn, exploratory data analysis, and building Streamlit web dashboards. The capstone customer segmentation project was directly praised in my interview at Zomato. Placed with a 12 LPA package as a Junior Analytics Specialist.",
     completionYear: "2026",
     status: "APPROVED",
     createdAt: "2026-08-01T16:45:00.000Z",
@@ -1086,8 +1091,8 @@ export const MOCK_REVIEWS: ReviewData[] = [
 export const MOCK_FAQS: FAQData[] = [
   {
     id: "faq-global-1",
-    question: "Does Seeyam Technologies provide a 100% placement guarantee?",
-    answer: "Yes. Seeyam Technologies provides comprehensive 100% placement assistance backed by over 200+ hiring partners across Chennai, Bangalore, and Hyderabad. Our dedicated placement cell conducts mock technical interviews, resume building sessions, and direct campus recruitment drives until you secure a verified job offer.",
+    question: "Does SEEYAM provide a 100% placement guarantee?",
+    answer: "Yes. SEEYAM provides comprehensive 100% placement assistance backed by over 200+ hiring partners across Chennai, Bangalore, and Hyderabad. Our dedicated placement cell conducts mock technical interviews, resume building sessions, and direct campus recruitment drives until you secure a verified job offer.",
     category: "placements",
     order: 1,
     courseId: null,
@@ -1095,7 +1100,7 @@ export const MOCK_FAQS: FAQData[] = [
   },
   {
     id: "faq-global-2",
-    question: "What is the average salary package for graduates from Seeyam Technologies?",
+    question: "What is the average salary package for graduates from SEEYAM?",
     answer: "Our graduates secure entry to mid-level IT packages ranging between ₹4.5 LPA and ₹24.5 LPA, with an overall average CTC of ₹8.2 LPA. Candidates with previous non-IT experience or tech transitions often secure packages above ₹10 LPA in Full Stack Development and Cloud DevOps roles.",
     category: "placements",
     order: 2,
@@ -1105,7 +1110,7 @@ export const MOCK_FAQS: FAQData[] = [
   {
     id: "faq-global-3",
     question: "Can beginners or non-IT background students enroll in software courses?",
-    answer: "Absolutely. All courses at Seeyam Technologies start from fundamental programming basics and step-by-step logic building before advancing to enterprise frameworks. Over 40% of our successful alumni transitioned from non-IT backgrounds like Mechanical, Civil, Commerce, and Arts degrees.",
+    answer: "Absolutely. All courses at SEEYAM start from fundamental programming basics and step-by-step logic building before advancing to enterprise frameworks. Over 40% of our successful alumni transitioned from non-IT backgrounds like Mechanical, Civil, Commerce, and Arts degrees.",
     category: "curriculum",
     order: 3,
     courseId: null,
@@ -1132,7 +1137,7 @@ export const MOCK_FAQS: FAQData[] = [
   {
     id: "faq-global-6",
     question: "Is there an option for zero-cost EMI or installment fee payment?",
-    answer: "Yes. Seeyam Technologies provides flexible payment options including zero-cost monthly installments (EMI) and milestone-based fee schedules to make top-tier IT training accessible to all deserving students.",
+    answer: "Yes. SEEYAM provides flexible payment options including zero-cost monthly installments (EMI) and milestone-based fee schedules to make top-tier IT training accessible to all deserving students.",
     category: "admissions",
     order: 6,
     courseId: null,

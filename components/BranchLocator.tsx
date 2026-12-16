@@ -41,7 +41,7 @@ export default function BranchLocator({ onOpenLeadModal }: BranchLocatorProps) {
             <span>State-of-the-Art Training Facilities</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#071938] tracking-tight">
-            Find a Seeyam Technologies Campus Near You
+            Find a SEEYAM Campus Near You
           </h2>
           <p className="mt-3 text-base text-slate-600">
             Visit any of our high-tech campuses equipped with dedicated lab workstations, high-speed fiber, and 1-on-1 mentor cabins.

@@ -8,7 +8,7 @@ import { readSeo } from "@/lib/seo-store";
 export default async function SeoDashboardPage() {
   const session = await getSession();
   if (!session) redirect("/admin/login");
-  if (session.role !== "ADMIN") {
+  if (process.env.SEEYAM_PORTAL !== "marketing" || session.role !== "ADMIN") {
     return <div><AdminHeader /><main className="p-6"><h1 className="text-xl font-bold">Administrator access required</h1><p>Only administrators can manage public SEO settings.</p></main></div>;
   }
   const [targets, settings] = await Promise.all([getSeoTargets(), readSeo()]);

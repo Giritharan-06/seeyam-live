@@ -23,6 +23,7 @@ interface FooterProps {
 
 export default function Footer({ onOpenLeadModal }: FooterProps) {
   const platformData = usePlatformData();
+  const home = platformData.cms?.find(item=>item.kind==="home")?.values;
   const courses = platformData?.courses || [];
   const branches = platformData?.branches || [];
   const siteSettings = platformData?.siteSettings || {};
@@ -93,7 +94,7 @@ export default function Footer({ onOpenLeadModal }: FooterProps) {
             </Link>
 
             <p className="text-xs text-neutral-400 leading-relaxed max-w-sm">
-              {siteSettings?.footer_about_text ||
+              {home?.footerAbout || siteSettings?.footer_about_text ||
                 "Empowering analysts, marketers, and growth leaders with industry-grade Data Analytics, Business Intelligence, Digital Marketing masterclasses, and dedicated career placement support in Chennai and online."}
             </p>
 
@@ -197,10 +198,10 @@ export default function Footer({ onOpenLeadModal }: FooterProps) {
               Quick Connect
             </h4>
             <div className="space-y-2.5 text-xs text-neutral-400">
-              <div className="flex items-center gap-2">
+              {contact.phones.map(phone => <div key={phone} className="flex items-center gap-2">
                 <Phone className="h-4 w-4 shrink-0 text-amber-400" />
-                <a href={phoneHref(contact.phone)} className="font-semibold hover:text-white">{contact.phone}</a>
-              </div>
+                <a href={phoneHref(phone)} className="font-semibold hover:text-white">{phone}</a>
+              </div>)}
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 shrink-0 text-amber-400" />
                 <a href={whatsappHref(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="hover:text-white">WhatsApp {contact.whatsapp}</a>
@@ -222,7 +223,7 @@ export default function Footer({ onOpenLeadModal }: FooterProps) {
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-orange-300" />
-                <span>{siteSettings?.footer_hours || "Mon - Sun: 7:00 AM - 9:00 PM"}</span>
+                <span>{home?.footerHours || siteSettings?.footer_hours || "Mon - Sun: 7:00 AM - 9:00 PM"}</span>
               </div>
             </div>
 
@@ -241,7 +242,7 @@ export default function Footer({ onOpenLeadModal }: FooterProps) {
         {/* Bottom Copyright & Multi-Page Navigation */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
           <div>
-            © {new Date().getFullYear()} {siteSettings?.footer_copyright || "Seeyam Technologies Pvt. Ltd. All rights reserved."}
+            © {new Date().getFullYear()} {home?.footerCopyright || siteSettings?.footer_copyright || "SEEYAM All rights reserved."}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link href="/courses" className="hover:text-orange-300 transition-colors">Courses</Link>
@@ -259,8 +260,6 @@ export default function Footer({ onOpenLeadModal }: FooterProps) {
             <Link href="/branches" className="hover:text-orange-300 transition-colors">Campuses</Link>
             <span>•</span>
             <Link href="/contact" className="hover:text-orange-300 transition-colors">Contact</Link>
-            <span>•</span>
-            <a href="/sitemap.xml" target="_blank" className="hover:text-orange-300 transition-colors">Sitemap</a>
           </div>
         </div>
       </div>

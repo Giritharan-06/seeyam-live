@@ -1,13 +1,21 @@
 import { cmsAdmin } from "@/lib/cms/store";
 import { uploadImage, maxBytes } from "@/lib/cms/media";
-export async function POST(req: Request) {
-  if (req.headers.get("origin") !== new URL(req.url).origin)
+import { allowedRequest, recordSecurityEvent } from "@/lib/security-events";
+import { sameRequestOrigin } from "@/lib/request-origin";
+import type { NextRequest } from "next/server";
+export async function POST(req: NextRequest) {
+  if (!sameRequestOrigin(req))
     return new Response(null, { status: 403 });
-  try {
-    await cmsAdmin();
-  } catch {
-    return new Response(null, { status: 403 });
+  const actor = await cmsAdmin().catch(() => null);
+  if (!actor) return new Response(null, { status: 403 });
+  if (Number(req.headers.get("content-length")) > maxBytes)
+    return Response.json({message:"Maximum upload size is 4 MB."}, {status:413});
+  const permitted = await allowedRequest("media-upload", actor.id, 60).catch(() => null);
+  if (permitted === null) {
+    console.error("[media] upload protection unavailable");
+    return Response.json({message:"Uploads are temporarily unavailable."}, {status:503});
   }
+  if (!permitted) return Response.json({message:"Too many uploads. Try again later."}, {status:429, headers:{"Retry-After":"900"}});
   const reader = req.body?.getReader();
   if (!reader) return new Response(null, { status: 400 });
   const chunks: Uint8Array[] = [];
@@ -32,6 +40,7 @@ export async function POST(req: Request) {
       q.get("name") || "Image",
       q.get("category") || "",
     );
+    await recordSecurityEvent("Uploaded image", actor.id);
     return Response.json({ id }, { status: 201 });
   } catch {
     return Response.json(

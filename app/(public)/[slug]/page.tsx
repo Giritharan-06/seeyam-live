@@ -1,3 +1,4 @@
+import { recordMissingPage } from "@/lib/technical-seo";
 import PageStructuredData from "@/components/PageStructuredData";
 import { withPageSeo, getPageSeo, plainText } from "@/lib/seo";
 import React from "react";
@@ -15,6 +16,7 @@ import {
   Share2,
 } from "lucide-react";
 import { getPageBySlug, getFeaturedImageUrl } from "@/lib/wordpress";
+import { sanitizeWordPressContent } from "@/lib/wordpress-content";
 
 export const dynamic = "force-dynamic";
 
@@ -32,18 +34,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  // Strip HTML tags for clean description
+  const title = plainText(page.title.rendered);
   const cleanExcerpt = page.excerpt?.rendered
     ? plainText(page.excerpt.rendered).slice(0, 160)
-    : `Read ${page.title.rendered} at Seeyam Technologies`;
+    : `Read ${title} at SEEYAM`;
 
   const featuredImg = getFeaturedImageUrl(page);
 
-  return withPageSeo(`/${slug}`, { title: plainText(page.title.rendered), description: cleanExcerpt }, {
-    title: page.title.rendered,
+  return withPageSeo(`/${slug}`, { title, description: cleanExcerpt }, {
+    title,
     description: cleanExcerpt,
     openGraph: {
-      title: page.title.rendered,
+      title,
       description: cleanExcerpt,
       images: featuredImg ? [{ url: featuredImg }] : [],
     },
@@ -55,10 +57,12 @@ export default async function WordPressDynamicPage({ params }: PageProps) {
   const page = await getPageBySlug(slug);
 
   if (!page) {
+    await recordMissingPage("/"+slug);
     notFound();
   }
 
   const featuredImg = getFeaturedImageUrl(page);
+  const title = plainText(page.title.rendered);
   const seo = await getPageSeo(`/${slug}`);
   const formattedDate = page.date
     ? new Date(page.date).toLocaleDateString("en-US", {
@@ -91,7 +95,7 @@ export default async function WordPressDynamicPage({ params }: PageProps) {
             <span className="text-blue-400 capitalize">Page</span>
             <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
             <span className="text-white truncate max-w-[200px] sm:max-w-none">
-              {page.title.rendered}
+              {title}
             </span>
           </nav>
 
@@ -104,8 +108,7 @@ export default async function WordPressDynamicPage({ params }: PageProps) {
           {/* Title */}
           <h1
             className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4"
-            dangerouslySetInnerHTML={{ __html: page.title.rendered }}
-          />
+          >{title}</h1>
 
           {/* Date & Meta Info */}
           {formattedDate && (
@@ -140,7 +143,7 @@ export default async function WordPressDynamicPage({ params }: PageProps) {
           {/* Rendered HTML Content with Rich Prose Styling */}
           <div className="p-6 sm:p-10 md:p-14">
             <article
-              className="prose prose-slate max-w-none 
+              className="prose prose-slate max-w-none break-words
                 prose-headings:text-[#071938] prose-headings:font-extrabold
                 prose-h2:text-2xl prose-h2:sm:text-3xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:border-b prose-h2:border-slate-100 prose-h2:pb-2
                 prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-3
@@ -155,8 +158,9 @@ export default async function WordPressDynamicPage({ params }: PageProps) {
                 prose-th:bg-slate-50 prose-th:p-3 prose-th:text-left prose-th:font-bold prose-th:text-[#071938]
                 prose-td:p-3 prose-td:border-t prose-td:border-slate-200 prose-td:text-slate-600
                 [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-4 [&_pre]:rounded-2xl [&_pre]:overflow-x-auto
-                [&_code]:bg-slate-100 [&_code]:text-blue-600 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:text-sm"
-              dangerouslySetInnerHTML={{ __html: page.content.rendered }} data-card-3d="analytics" data-card-density="compact"
+                [&_code]:bg-slate-100 [&_code]:text-blue-600 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_code]:text-sm
+                [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:w-full [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:overflow-x-auto"
+              dangerouslySetInnerHTML={{ __html: sanitizeWordPressContent(page.content.rendered) }} data-card-3d="analytics" data-card-density="compact"
             />
 
             {/* Bottom Help / CTA Card */}

@@ -24,8 +24,6 @@ export default function DynamicThemeProvider({ children }: { children: React.Rea
   const fontSpec = FONT_MAP[fontFamily] || FONT_MAP["Inter"];
   const googleFontHref = `https://fonts.googleapis.com/css2?family=${fontSpec}&display=swap`;
 
-  const gaId = siteSettings?.seo_ga_id;
-  const gtmId = siteSettings?.seo_gtm_id;
 
   useEffect(() => {
     // Dynamic Google Font Injection
@@ -39,25 +37,7 @@ export default function DynamicThemeProvider({ children }: { children: React.Rea
     }
     link.href = googleFontHref;
 
-    // Dynamic Google Analytics (GA4) Injection
-    if (gaId && !document.getElementById("seeyam-ga-script")) {
-      const gaScript = document.createElement("script");
-      gaScript.id = "seeyam-ga-script";
-      gaScript.async = true;
-      gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
-      document.head.appendChild(gaScript);
-
-      const gaInline = document.createElement("script");
-      gaInline.id = "seeyam-ga-inline";
-      gaInline.innerHTML = `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', '${gaId}');
-      `;
-      document.head.appendChild(gaInline);
-    }
-  }, [googleFontHref, gaId, gtmId]);
+  }, [googleFontHref]);
 
   return (
     <>

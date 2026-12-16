@@ -1,10 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cleanLandingPath, cleanReferrer, cleanUtm } from "@/lib/campaign-attribution";
+import { randomUUID } from "node:crypto";
 import { after } from "next/server";
-import { deliverLeadMail, mailConfigured } from "@/lib/lead-email";
+import { deliverLeadMail } from "@/lib/lead-email";
 import { getSession, hasSecureAdminConfiguration } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { csvCell } from "@/lib/lead-spreadsheet";
+import { leadAccess } from "@/lib/lead-access";
+import { allowedNetwork, allowedRequest } from "@/lib/security-events";
+import { db, prisma } from "@/lib/db";
 import {
   publicLeadSchema,
   leadStatusUpdateSchema,
@@ -32,7 +37,7 @@ export interface ActionResult<T = unknown> {
  */
 export async function submitPublicLead(
   formData: PublicLeadInput
-): Promise<ActionResult<{brochureUrl: string}>> {
+): Promise<ActionResult<{brochureUrl: string;receipt?:string}>> {
   try {
     const validated = publicLeadSchema.safeParse(formData);
 
@@ -50,6 +55,9 @@ export async function submitPublicLead(
       };
     }
 
+    if (!await allowedNetwork("lead-network", 50) || !await allowedRequest("lead-email", validated.data.email.toLowerCase(), 8)) {
+      return { success: false, message: "Too many recent enquiries. Please wait 15 minutes or call us for help." };
+    }
     const reason = validated.data.reason || "ENQUIRY";
     const course = await db.getCourseById(validated.data.courseId);
     const brochureUrl = course?.brochureUrl || "/resources/brochures/seeyam-syllabus.pdf";
@@ -66,9 +74,9 @@ export async function submitPublicLead(
     }
     if (validated.data.learningFormat) noteText += ` Learning format: ${validated.data.learningFormat}.`;
     if (validated.data.batchTiming) noteText += ` Batch timing: ${validated.data.batchTiming}.`;
+    if (validated.data.notes) noteText += ` Enquiry notes: ${validated.data.notes}`;
 
     const saved = await db.createLead({
-      emailAlert: mailConfigured(),
       fullName: validated.data.fullName,
       email: validated.data.email,
       phone: validated.data.phone,
@@ -76,6 +84,9 @@ export async function submitPublicLead(
       courseId: validated.data.courseId,
       source: validated.data.source || (reason === "BROCHURE_DOWNLOAD" ? "Brochure Download Modal" : "Website Landing Page"),
       initialNote: noteText,
+      reason,
+      emailAlert:true,
+      metadata: JSON.parse(JSON.stringify({city:validated.data.city,district:validated.data.district,state:validated.data.state,landingPage:cleanLandingPath(validated.data.landingPage),utm:cleanUtm(validated.data.utm),referrer:cleanReferrer(validated.data.referrer),coordinates:validated.data.coordinates})),
     });
     if ("mailJobId" in saved && typeof saved.mailJobId === "string") {
       const id = saved.mailJobId;
@@ -90,10 +101,11 @@ export async function submitPublicLead(
       message: successMessage,
       data: {
         brochureUrl,
+        receipt: "createdFresh" in saved ? randomUUID() : undefined,
       },
     };
-  } catch (error) {
-    console.error("submitPublicLead error:", error);
+  } catch {
+    console.error("[leads] public enquiry failed to complete");
     return {
       success: false,
       message: "Something went wrong while submitting your inquiry. Please try again or reach out on WhatsApp.",
@@ -110,6 +122,7 @@ export async function createWalkInLead(
   try {
     const session = await getSession();
     if (!hasSecureAdminConfiguration || !session) return { success: false, message: "Please sign in with an authorized staff account." };
+    await leadAccess("create");
     const validated = walkInLeadSchema.safeParse(formData);
 
     if (!validated.success) {
@@ -164,6 +177,7 @@ export async function updateLeadStatus(
   try {
     const session = await getSession();
     if (!hasSecureAdminConfiguration || !session) return { success: false, message: "Please sign in with an authorized staff account." };
+    await leadAccess("edit", input.leadId);
     const validated = leadStatusUpdateSchema.safeParse(input);
 
     if (!validated.success) {
@@ -213,6 +227,7 @@ export async function addLeadNote(
   try {
     const session = await getSession();
     if (!hasSecureAdminConfiguration || !session) return { success: false, message: "Please sign in with an authorized staff account." };
+    await leadAccess("edit", input.leadId);
     const validated = leadNoteSchema.safeParse(input);
 
     if (!validated.success) {
@@ -259,7 +274,21 @@ export async function getLeads(filters: LeadFilterInput = {}) {
     if (!hasSecureAdminConfiguration || !(await getSession())) throw new Error("Staff sign-in required.");
     const validated = leadFilterSchema.safeParse(filters);
     const params = validated.success ? validated.data : {};
-    return await db.getLeads(params);
+    const result = await db.getLeads(params, (await leadAccess("view")).ids);
+    const keys = result.leads.flatMap(lead=>["leadOwner:"+lead.id,"leadFollowUp:"+lead.id,"leadContext:"+lead.id]);
+    const settings = new Map((await prisma.siteSetting.findMany({where:{key:{in:keys}}})).map(row=>[row.key,row.value]));
+    const assigneeIds = result.leads.flatMap(lead=>{
+      const owner = settings.get("leadOwner:"+lead.id);
+      return typeof owner==="string"?[owner]:[];
+    });
+    const staff = await prisma.user.findMany({where:{id:{in:assigneeIds}},select:{id:true,name:true}});
+    return {...result,leads:result.leads.map(lead=>{
+      const context=settings.get("leadContext:"+lead.id) as {city?:string;state?:string} | null;
+      const followUp=settings.get("leadFollowUp:"+lead.id);
+      return {...lead,assignedName:staff.find(user=>user.id===settings.get("leadOwner:"+lead.id))?.name,
+        followUpDate:typeof followUp==="string"?followUp:undefined,
+        locationLabel:[context?.city,context?.state].filter(Boolean).join(", ")};
+    })};
   } catch (error) {
     console.error("getLeads error:", error);
     return { leads: [], total: 0, page: 1, totalPages: 1 };
@@ -271,6 +300,7 @@ export async function getLeads(filters: LeadFilterInput = {}) {
  */
 export async function getLeadById(id: string): Promise<LeadData | undefined> {
   if (!hasSecureAdminConfiguration || !(await getSession())) throw new Error("Staff sign-in required.");
+  await leadAccess("view", id);
   return await db.getLeadById(id);
 }
 
@@ -279,7 +309,7 @@ export async function getLeadById(id: string): Promise<LeadData | undefined> {
  */
 export async function exportLeadsCsv(filters: LeadFilterInput = {}): Promise<string> {
   if (!hasSecureAdminConfiguration || !(await getSession())) throw new Error("Staff sign-in required.");
-  const result = await db.getLeads({ ...filters, page: 1, pageSize: 1000 });
+  const result = await db.getLeads({ ...filters, page: 1, pageSize: 1000 }, (await leadAccess("export")).ids);
   const branches = await db.getBranches();
   const courses = await db.getCourses();
 
@@ -287,17 +317,7 @@ export async function exportLeadsCsv(filters: LeadFilterInput = {}): Promise<str
   const courseMap = new Map(courses.map((c) => [c.id, c.title]));
 
   const headers = ["Lead ID", "Full Name", "Email", "Phone", "Course", "Branch", "Status", "Created At", "Latest Note"];
-  const rows = result.leads.map((l) => [
-    `"${l.id}"`,
-    `"${l.fullName.replace(/"/g, '""')}"`,
-    `"${l.email}"`,
-    `"${l.phone}"`,
-    `"${(courseMap.get(l.courseId) || l.courseId).replace(/"/g, '""')}"`,
-    `"${(branchMap.get(l.branchId) || l.branchId).replace(/"/g, '""')}"`,
-    `"${l.status}"`,
-    `"${new Date(l.createdAt).toLocaleDateString("en-IN")}"`,
-    `"${(l.notes?.[0]?.text || "").replace(/"/g, '""')}"`,
-  ]);
+  const rows = result.leads.map(l => [l.id,l.fullName,l.email,l.phone,courseMap.get(l.courseId) || l.courseId,branchMap.get(l.branchId) || l.branchId,l.status,l.createdAt,l.notes?.[0]?.text || ""].map(csvCell));
 
   return [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
 }
@@ -307,5 +327,5 @@ export async function exportLeadsCsv(filters: LeadFilterInput = {}): Promise<str
  */
 export async function getDashboardStats() {
   if (!hasSecureAdminConfiguration || !(await getSession())) throw new Error("Staff sign-in required.");
-  return await db.getStats();
+  return await db.getStats((await leadAccess("view")).ids);
 }

@@ -1,9 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
+import "./workspace.css";
 
 export const metadata: Metadata = {
-  title: "Admin CRM & Placement Portal | Seeyam Technologies",
-  description: "Internal Lead Management, Batch Scheduling & Curriculum Analytics.",
+  title: "Website & Lead Admin | SEEYAM",
+  description: "Website, lead management and SEO workspace.",
   robots: {
     index: false,
     follow: false,

@@ -1,3 +1,4 @@
+import { recordMissingPage } from "@/lib/technical-seo";
 import PageStructuredData from "@/components/PageStructuredData";
 import { withPageSeo } from "@/lib/seo";
 import React from "react";
@@ -59,11 +60,11 @@ export async function generateMetadata({
 
   return withPageSeo(`/branches/${branch.slug}`, { title: `${branch.name} Campus (${branch.city})`, description: branch.address }, {
     title: `${branch.name} Campus (${branch.city}) | IT Training & Placement Institute`,
-    description: `Visit Seeyam Technologies ${branch.name} campus in ${branch.city}. Address: ${branch.address}. 100% placement-oriented Full Stack, Cloud DevOps, AI & Testing programs.`,
+    description: `Visit SEEYAM ${branch.name} campus in ${branch.city}. Address: ${branch.address}. 100% placement-oriented Full Stack, Cloud DevOps, AI & Testing programs.`,
     keywords: [
       `IT Training in ${branch.name}`,
       `Software courses ${branch.city}`,
-      `Seeyam Technologies ${branch.name}`,
+      `SEEYAM ${branch.name}`,
       `Full Stack training ${branch.city}`,
     ],
   });
@@ -76,6 +77,7 @@ export default async function BranchDetailPage({
   const branch = await db.getBranchBySlug(slug);
 
   if (!branch) {
+    await recordMissingPage("/branches/"+slug);
     notFound();
   }
 
@@ -116,7 +118,7 @@ export default async function BranchDetailPage({
               </div>
 
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                Seeyam Technologies - {branch.name}
+                SEEYAM - {branch.name}
               </h1>
 
               <div className="space-y-2 text-xs sm:text-sm text-slate-300">

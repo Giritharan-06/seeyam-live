@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { getFields, staffArea, type Area, type Option, type RecordRow } from "./areas";
 
 export async function operationsUser(area: Area | "reports", write = false) {
+  if (process.env.SEEYAM_PORTAL && area !== "notifications" && area !== "reports") return null;
   const user = await getSession();
   if (!hasSecureAdminConfiguration || !user || (user.role !== "ADMIN" &&
     (area === "reports" || !staffArea(area) || (write && area === "notifications")))) return null;

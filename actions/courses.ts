@@ -34,13 +34,13 @@ export async function searchCourses(query: string): Promise<CourseData[]> {
 export async function createCourse(formData: CourseCreateInput): Promise<ActionResult<CourseData>> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const validated = courseCreateSchema.safeParse(formData);
 
     if (!validated.success) {
       return {
         success: false,
-        message: validated.error.errors[0]?.message || "Please fill all required course fields properly.",
+        message: validated.error.issues[0]?.message || "Please fill all required course fields properly.",
       };
     }
 
@@ -99,7 +99,7 @@ export async function updateCourse(
 ): Promise<ActionResult<CourseData>> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const updated = await db.updateCourse(id, data);
     if (!updated) {
       return {
@@ -129,7 +129,7 @@ export async function updateCourse(
 export async function deleteCourse(id: string): Promise<ActionResult<boolean>> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const deleted = await db.deleteCourse(id);
     if (!deleted) {
       return {

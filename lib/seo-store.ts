@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { randomUUID } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { hasValidDatabaseUrl, prisma } from "./db";
 import { robotsFields, seoFields, type RobotsFields, type SeoFields } from "./seo-fields";
@@ -27,11 +28,17 @@ export const readSeo = cache(async (): Promise<SeoSettings | null> => {
   try { return await loadSettings(); } catch { return null; }
 });
 
-export async function writeSeo(change: { path: string; fields: SeoFields } | { robots: RobotsFields }) {
+export async function writeSeo(change: { path: string; fields: SeoFields } | { robots: RobotsFields }, actor?:string) {
   const key = "path" in change ? change.path : "robots";
   const json = JSON.stringify("fields" in change ? change.fields : change.robots);
-  await prisma.$executeRaw`
-    INSERT INTO public.seo_settings (key, value) VALUES (${key}, ${json}::jsonb)
-    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()
-  `;
+  await prisma.$transaction(async tx=>{
+    await tx.$executeRaw`
+      INSERT INTO public.seo_settings (key, value) VALUES (${key}, ${json}::jsonb)
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()
+    `;
+    if (actor) {
+      const at=new Date().toISOString();
+      await tx.siteSetting.create({data:{key:"seoHistory:"+at+":"+randomUUID(),value:{path:key,actor,at}}});
+    }
+  });
 }

@@ -7,117 +7,51 @@ import {
   LayoutDashboard,
   Users2,
   BookOpen,
-  CalendarCheck,
   Building2,
   Settings,
-  GraduationCap,
   ChevronLeft,
   ChevronRight,
   LogOut,
   ExternalLink,
   ShieldCheck,
   Search,
-  CircleDot,
   Globe2,
-  MessageSquareText,
-  BriefcaseBusiness,
-  ClipboardList,
-  BadgeCheck,
-  Wallet,
   Bell,
   ChartNoAxesCombined,
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { SessionUser } from "@/lib/auth";
+import { publicWebsiteHref } from "@/lib/site-url";
+import BrandMark from "@/components/BrandMark";
 
 interface AdminSidebarProps {
   user?: SessionUser | null;
 }
 
 const NAV_GROUPS = [
-  {
-    label: "Core Operations",
-    items: [
-      {
-        name: "Dashboard",
-        href: "/admin",
-        icon: LayoutDashboard,
-        exact: true,
-      },
-      {
-        name: "Lead CRM Portal",
-        href: "/admin/leads",
-        icon: Users2,
-        badge: "Live",
-      },
-      {
-        name: "Batch Scheduler",
-        href: "/admin/batches",
-        icon: CalendarCheck,
-      },
-      {
-        name: "Courses Management",
-        href: "/admin/courses",
-        icon: BookOpen,
-      },
-      {
-        name: "Campus Branches",
-        href: "/admin/branches",
-        icon: Building2,
-      },
-    ],
-  },
-  {
-    label: "Training & Careers",
-    items: [
-      { name: "Students Management", href: "/admin/operations/students", icon: GraduationCap },
-      { name: "Enrolments", href: "/admin/operations/enrolments", icon: CalendarCheck },
-      { name: "Trainers Management", href: "/admin/operations/trainers", icon: Users2 },
-      { name: "Trainer Assignments", href: "/admin/operations/assignments", icon: CalendarCheck },
-      { name: "Job Openings", href: "/admin/operations/jobs", icon: BriefcaseBusiness },
-      { name: "Applications", href: "/admin/operations/applications", icon: ClipboardList },
-      { name: "Placements", href: "/admin/operations/placements", icon: BadgeCheck },
-    ],
-  },
-  {
-    label: "Administration",
-    items: [
-      { name: "Payments", href: "/admin/operations/payments", icon: Wallet },
-      { name: "Reports", href: "/admin/operations/reports", icon: ChartNoAxesCombined },
-      { name: "Notifications", href: "/admin/operations/notifications", icon: Bell },
-    ],
-  },
-  {
-    label: "Growth & Visibility",
-    items: [
-      { name: "Website Content", href: "/admin/website-content", icon: Globe2 },
-      {
-        name: "SEO Management",
-        href: "/admin/seo",
-        icon: Globe2,
-      },
-      {
-        name: "Student Reviews",
-        href: "/admin/reviews",
-        icon: MessageSquareText,
-        badge: "Live",
-      },
-    ],
-  },
-  {
-    label: "System",
-    items: [
-      { name: "Users & Roles", href: "/admin/counselors", icon: ShieldCheck },
-      {
-        name: "Settings",
-        href: "/admin/settings",
-        icon: Settings,
-      },
-    ],
-  },
+  { label: "Leads", items: [
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+    { name: "Leads", href: "/admin/leads", icon: Users2 },
+    { name: "Reports", href: "/admin/operations/reports", icon: ChartNoAxesCombined, adminOnly: true },
+    { name: "Notifications", href: "/admin/operations/notifications", icon: Bell },
+  ] },
+  { label: "Website", items: [
+    { name: "Website Content", href: "/admin/website-content", icon: Globe2, adminOnly: true },
+    { name: "SEO Management", href: "/admin/seo", icon: Search, adminOnly: true },
+    { name: "Course Management", href: "/admin/courses", icon: BookOpen },
+    { name: "Campus Branches", href: "/admin/branches", icon: Building2 },
+  ] },
+  { label: "Access & Settings", items: [
+    { name: "User Controls", href: "/admin/counselors", icon: ShieldCheck, adminOnly: true },
+    { name: "Settings", href: "/admin/settings", icon: Settings },
+  ] },
 ];
 
 export default function AdminSidebar({ user }: AdminSidebarProps) {
+  const groups = process.env.SEEYAM_PORTAL === "admin" ? [
+    { label: "Client operations", items: [NAV_GROUPS[0].items[0], NAV_GROUPS[0].items[1], { name: "Follow-ups & Reminders", href: "/admin/leads/follow-ups", icon: Bell, adminOnly: false }, ...NAV_GROUPS[0].items.slice(2)] },
+    { label: "Access", items: [{ ...NAV_GROUPS[2].items[0], name: "Roles & Users" }, { ...NAV_GROUPS[2].items[1], name: "Client Settings" }] },
+  ] : NAV_GROUPS;
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -142,14 +76,8 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
       {/* Top Brand Logo */}
       <div className="min-h-0 flex-1 overflow-y-auto no-scrollbar">
         <div className="p-2 md:p-4 border-b border-[#0f2956] flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-3 overflow-hidden group">
-            <div className="h-8 w-9 md:h-10 md:w-14 rounded-xl bg-white p-0.5 shadow-md flex items-center justify-center shrink-0 border border-[#1d4282] overflow-hidden group-hover:scale-105 transition-transform">
-              <img
-                src="/seeyam-lion.png"
-                alt="Seeyam Logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
+          <Link href="/admin" aria-label="SEEYAM Admin Portal" className="flex items-center gap-3 overflow-hidden group">
+            <BrandMark className="size-10 motion-safe:transition-transform motion-safe:group-hover:scale-105 md:size-12" />
             {!collapsed && (
               <div className="hidden truncate md:block">
                 <div className="font-extrabold text-sm text-white tracking-tight leading-none">
@@ -173,19 +101,17 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
         </div>
 
         {/* Grouped Navigation Links */}
-        <div className="p-1.5 space-y-5 md:p-3 md:space-y-6">
-          {NAV_GROUPS.map((group) => (
+        <nav aria-label="Admin" className="p-1.5 space-y-5 md:p-3 md:space-y-6">
+          {groups.map((group) => (
             <div key={group.label} className="space-y-1.5">
               {!collapsed && (
                 <div className="hidden px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 md:block">
                   {group.label}
                 </div>
               )}
-              {group.items.filter(item => !["/admin/website-content","/admin/seo", "/admin/counselors", ...["trainers","assignments","payments","reports"].map(area=>"/admin/operations/"+area)].includes(item.href) || user?.role === "ADMIN").map((item) => {
+              {group.items.filter(item => !item.adminOnly || user?.role === "ADMIN").map((item) => {
                 const Icon = item.icon;
-                const isActive = item.exact
-                  ? pathname === item.href
-                  : pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+                const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
 
                 return (
                   <Link
@@ -197,7 +123,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
                         : "text-slate-400 hover:text-white hover:bg-[#0e2a5c]"
                     }`}
                     aria-label={item.name}
-                    aria-current={isActive ? "page" : undefined}
+                    aria-current={pathname === item.href ? "page" : undefined}
                     title={item.name}
                   >
                     <Icon
@@ -208,17 +134,6 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
                     {!collapsed && (
                       <div className="hidden flex-1 items-center justify-between truncate md:flex">
                         <span>{item.name}</span>
-                        {item.badge && (
-                          <span
-                            className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
-                              isActive
-                                ? "bg-blue-800 text-white"
-                                : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                            }`}
-                          >
-                            {item.badge}
-                          </span>
-                        )}
                       </div>
                     )}
                   </Link>
@@ -226,14 +141,14 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
               })}
             </div>
           ))}
-        </div>
+        </nav>
       </div>
 
       {/* Bottom User Profile Card & Quick Public Link */}
       <div className="p-1.5 md:p-3 border-t border-[#0f2956] space-y-2 bg-[#051329]">
         {/* Quick View Public Site */}
         <Link
-          href="/"
+          href={publicWebsiteHref}
           target="_blank"
           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-[#0e2a5c] transition-colors"
           title="Open Public Website"

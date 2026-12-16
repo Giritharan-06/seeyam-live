@@ -155,7 +155,7 @@ const PRELOADED_DOUBTS: PreloadedDoubt[] = [
     category: "Campuses",
     question: "Where are your physical learning hubs located?",
     keywords: ["campus", "campuses", "location", "locations", "address", "chennai", "bangalore", "hyderabad", "omr", "navalur", "vadapalani", "tambaram", "marathahalli", "hitec"],
-    answer: "Seeyam Technologies operates high-tech learning campuses across South India:\n\n📍 Chennai Campuses:\n• OMR Navalur (Near Vivira Mall)\n• Vadapalani (Near Forum Vijaya Mall)\n• Tambaram West (Opp. Railway Station)\n\n📍 Bangalore Campus:\n• Marathahalli (Outer Ring Road tech corridor)\n\n📍 Hyderabad Campus:\n• HITEC City (Near Cyber Towers)\n\nEvery campus includes high-compute labs, air-conditioned lecture halls, and dedicated interview rooms.",
+    answer: "SEEYAM operates high-tech learning campuses across South India:\n\n📍 Chennai Campuses:\n• OMR Navalur (Near Vivira Mall)\n• Vadapalani (Near Forum Vijaya Mall)\n• Tambaram West (Opp. Railway Station)\n\n📍 Bangalore Campus:\n• Marathahalli (Outer Ring Road tech corridor)\n\n📍 Hyderabad Campus:\n• HITEC City (Near Cyber Towers)\n\nEvery campus includes high-compute labs, air-conditioned lecture halls, and dedicated interview rooms.",
     actions: [
       { label: "View Campus Map & Contact", actionType: "link", url: "/branches" },
       { label: "Schedule a Campus Visit", actionType: "lead_consult" },

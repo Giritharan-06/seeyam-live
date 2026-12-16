@@ -3,16 +3,17 @@ import React from "react";
 import type { AllPlatformDataResponse } from "@/lib/wordpress";
 import type { PublicPlatformData } from "@/lib/published-platform";
 import { absoluteSiteUrl, SITE_ORIGIN } from "@/lib/site-url";
+import { seeyamLogo } from "@/lib/brand-assets";
 
 export function GlobalStructuredData({catalog}:{catalog:PublicPlatformData}) {
   const office = contactDetails(catalog.settings);
   const organizationData = {
     "@type": "EducationalOrganization",
     "@id": absoluteSiteUrl("/#organization"),
-    "name": "Seeyam Technologies",
+    "name": "SEEYAM",
     "alternateName": ["Seeyam Tech", "Seeyam IT Training & Placement Institute"],
     "url": SITE_ORIGIN,
-    "logo": absoluteSiteUrl("/seeyam-lion.png"),
+    "logo": absoluteSiteUrl(seeyamLogo),
     "description": "Premier IT Training, Certification & 100% Placement Institute offering industry-grade Full Stack, Cloud DevOps, AI & Data Science, and Software Testing programs.",
     "telephone": office.phone,
     "email": office.email,
@@ -51,7 +52,7 @@ export function GlobalStructuredData({catalog}:{catalog:PublicPlatformData}) {
       "description": course.summary,
       "provider": {
         "@type": "EducationalOrganization",
-        "name": "Seeyam Technologies",
+        "name": "SEEYAM",
         "sameAs": SITE_ORIGIN
       },
       "educationalCredentialAwarded": "Industry Recognized Professional Certification",
@@ -93,7 +94,7 @@ export function GlobalStructuredData({catalog}:{catalog:PublicPlatformData}) {
   const branchDataList = catalog.branches.map((branch) => ({
     "@type": "EducationalOrganization",
     "@id": absoluteSiteUrl(`/#branch-${branch.slug}`),
-    "name": `Seeyam Technologies - ${branch.name}`,
+    "name": `SEEYAM - ${branch.name}`,
     "telephone": branch.phone,
     "email": branch.email,
     "address": {
@@ -185,7 +186,7 @@ export function CourseDetailSchema({
     "description": course.summary,
     "provider": {
       "@type": "EducationalOrganization",
-      "name": "Seeyam Technologies",
+      "name": "SEEYAM",
       "sameAs": SITE_ORIGIN,
     },
     "educationalCredentialAwarded": "Industry Recognized Professional Certification",

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function WebsiteContent() {
   const user = await getSession();
   if (!user) redirect("/admin/login");
-  if (user.role !== "ADMIN") {
+  if (process.env.SEEYAM_PORTAL !== "marketing" || user.role !== "ADMIN") {
     return (
       <main className="p-8">
         <h1 className="text-2xl font-bold">Website Content</h1>

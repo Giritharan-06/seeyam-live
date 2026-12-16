@@ -3,11 +3,13 @@
 import { redirect } from "next/navigation";
 import { loginSchema, LoginInput } from "@/lib/validations/auth-schema";
 import { authenticateUser, createSession, destroySession, getSession, hasSecureAdminConfiguration, SessionUser } from "@/lib/auth";
+import { allowedNetwork, allowedRequest, recordSecurityEvent } from "@/lib/security-events";
 
 export interface AuthResponse {
   success: boolean;
   message?: string;
   user?: SessionUser;
+  throttled?: boolean;
 }
 
 export async function loginAction(input: LoginInput): Promise<AuthResponse> {
@@ -27,11 +29,14 @@ export async function loginAction(input: LoginInput): Promise<AuthResponse> {
     if (!validated.success) {
       return {
         success: false,
-        message: validated.error.errors[0]?.message || "Invalid input data",
+        message: validated.error.issues[0]?.message || "Invalid input data",
       };
     }
 
     const { email, password, rememberMe } = validated.data;
+    if (!await allowedNetwork("login-network", 100) || !await allowedRequest("login-account", email.toLowerCase(), 30)) {
+      return { success: false, throttled: true, message: "Too many sign-in attempts. Try again in 15 minutes." };
+    }
     const user = await authenticateUser(email, password);
 
     if (!user) {
@@ -42,14 +47,15 @@ export async function loginAction(input: LoginInput): Promise<AuthResponse> {
     }
 
     await createSession(user, rememberMe);
+    await recordSecurityEvent("Signed in", user.id);
 
     return {
       success: true,
       message: `Welcome back, ${user.name}!`,
       user,
     };
-  } catch (error) {
-    console.error("Login action error:", error);
+  } catch {
+    console.error("[security] sign-in failed to complete");
     return {
       success: false,
       message: "An unexpected error occurred during authentication. Please try again.",

@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import { useLeadModal } from "@/components/LeadModalContext";
 
 import CareerDoubtBot from "@/components/CareerDoubtBot";
+import SkipToContent, { mainContentId } from "@/components/SkipToContent";
 
 export default function PublicShell({
   children,
@@ -23,8 +24,9 @@ export default function PublicShell({
 
   return (
     <div className="seeyam-public flex min-h-screen flex-col">
+      <SkipToContent />
       <Navbar onOpenLeadModal={openLeadModal} />
-      <main className="flex-1">{page && <EditorialSection value={page} />}{children}</main>
+      <main id={mainContentId} tabIndex={-1} className="flex-1 scroll-mt-24">{page && <EditorialSection value={page} />}{children}</main>
       <Footer onOpenLeadModal={openLeadModal} />
       <CareerDoubtBot />
       <PublicEnquiryPrompt />

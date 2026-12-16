@@ -6,24 +6,39 @@ const phoneRegex = /^(?:(?:\+|0{0,2})91(\s*[-]\s*)?|[0]?)?[6789]\d{9}$/;
 export const publicLeadSchema = z.object({
   fullName: z
     .string()
+    .trim()
     .min(2, { message: "Name must be at least 2 characters" })
     .max(100, { message: "Name cannot exceed 100 characters" }),
   email: z
     .string()
+    .trim()
+    .max(254)
     .email({ message: "Please provide a valid email address" }),
   phone: z
     .string()
+    .trim()
+    .max(25)
     .regex(phoneRegex, { message: "Please provide a valid 10-digit mobile number" }),
   branchId: z
     .string()
+    .max(160)
     .min(1, { message: "Please select your preferred training branch" }),
   courseId: z
     .string()
+    .max(160)
     .min(1, { message: "Please select your target course of interest" }),
-  source: z.string().optional().default("Landing Page Form"),
+  city: z.string().trim().max(100).optional(),
+  district: z.string().trim().max(100).optional(),
+  state: z.string().trim().max(100).optional(),
+  utm: z.object({utm_source:z.string().max(120).optional(),utm_medium:z.string().max(120).optional(),utm_campaign:z.string().max(120).optional(),utm_term:z.string().max(120).optional(),utm_content:z.string().max(120).optional()}).optional(),
+  landingPage: z.string().max(240).optional(),
+  referrer: z.string().max(2048).optional(),
+  coordinates: z.object({latitude:z.number().min(-90).max(90),longitude:z.number().min(-180).max(180)}).optional(),
+  source: z.string().max(300).optional().default("Landing Page Form"),
   reason: z.enum(["ENQUIRY", "BROCHURE_DOWNLOAD", "DEMO_VIDEO"]).optional().default("ENQUIRY"),
   learningFormat: z.enum(["", "Classroom", "Live online", "Either"]).optional(),
   batchTiming: z.enum(["", "Weekdays", "Weekends", "Flexible"]).optional(),
+  notes: z.string().trim().max(500).optional(),
 });
 
 export type PublicLeadInput = z.input<typeof publicLeadSchema>;
@@ -31,7 +46,7 @@ export type PublicLeadInput = z.input<typeof publicLeadSchema>;
 export const leadStatusUpdateSchema = z.object({
   leadId: z.string().min(1, { message: "Lead ID is required" }),
   newStatus: z.enum(["NEW", "CONTACTED", "COUNSELING", "ENROLLED", "DROPPED"], {
-    errorMap: () => ({ message: "Invalid status value" }),
+    error: "Invalid status value",
   }),
   note: z.string().optional(),
   author: z.string().optional().default("Counselor"),
@@ -104,6 +119,7 @@ export const branchCreateSchema = z.object({
 export type BranchCreateInput = z.input<typeof branchCreateSchema>;
 
 export const leadFilterSchema = z.object({
+  sort: z.enum(["newest","oldest"]).optional(),
   search: z.string().optional(),
   status: z.string().optional(),
   branchId: z.string().optional(),
@@ -151,7 +167,7 @@ export type PublicReviewInput = z.input<typeof publicReviewSchema>;
 export const reviewModerationSchema = z.object({
   reviewId: z.string().min(1, { message: "Review ID is required" }),
   newStatus: z.enum(["APPROVED", "REJECTED", "PENDING"], {
-    errorMap: () => ({ message: "Invalid status value" }),
+    error: "Invalid status value",
   }),
   adminNote: z.string().optional(),
 });

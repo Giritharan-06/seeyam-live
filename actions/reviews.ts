@@ -33,7 +33,7 @@ export async function getAllReviews(params?: {
   page: number;
   totalPages: number;
 }> {
-  if (!hasSecureAdminConfiguration || !(await getSession())) throw new Error("Staff sign-in required.");
+  if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || !(await getSession())) throw new Error("Staff sign-in required.");
   return await db.getReviews(params);
 }
 
@@ -51,7 +51,7 @@ export async function submitReview(
       return {
         success: false,
         message:
-          validated.error.errors[0]?.message ||
+          validated.error.issues[0]?.message ||
           "Please fill all required review fields properly.",
       };
     }
@@ -90,13 +90,13 @@ export async function moderateReview(
 ): Promise<ActionResult<ReviewData>> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const validated = reviewModerationSchema.safeParse(formData);
 
     if (!validated.success) {
       return {
         success: false,
-        message: validated.error.errors[0]?.message || "Invalid moderation parameters.",
+        message: validated.error.issues[0]?.message || "Invalid moderation parameters.",
       };
     }
 
@@ -134,7 +134,7 @@ export async function moderateReview(
 export async function deleteReview(id: string): Promise<ActionResult<boolean>> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const deleted = await db.deleteReview(id);
     if (!deleted) {
       return {

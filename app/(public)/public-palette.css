@@ -344,7 +344,7 @@
 .seeyam-public :is(button,a)[class~="hover:bg-blue-800"]:hover { color: #fff; }
 
 .seeyam-public .premiere-nav-brand { min-width: 0; }
-.seeyam-public .premiere-nav-brand .seeyam-mark { width: 2.35rem; height: 2.35rem; }
+.seeyam-public .premiere-nav-brand .seeyam-mark { width: 2.8rem; height: 2.8rem; }
 .seeyam-public .premiere-nav-brand .seeyam-wordmark { font-size: 1.08rem; line-height: 1; }
 .seeyam-public .premiere-nav-brand .seeyam-tagline {
   display: block;
@@ -353,7 +353,7 @@
   letter-spacing: .025em;
 }
 @media (min-width: 640px) {
-  .seeyam-public .premiere-nav-brand .seeyam-mark { width: 3rem; height: 3rem; }
+  .seeyam-public .premiere-nav-brand .seeyam-mark { width: 3.65rem; height: 3.65rem; }
   .seeyam-public .premiere-nav-brand .seeyam-wordmark { font-size: 1.45rem; }
   .seeyam-public .premiere-nav-brand .seeyam-tagline { font-size: .6rem; }
 }

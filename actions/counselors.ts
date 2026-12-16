@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { counselorPasswordHash, getSession, hasSecureAdminConfiguration } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { leadAccess } from "@/lib/lead-access";
 
 const fields = z.object({
   name: z.string().trim().min(1).max(100),
@@ -13,6 +14,7 @@ const fields = z.object({
 
 export async function saveCounselor(previous: string, form: FormData) {
   if ((await getSession())?.role !== "ADMIN" || !hasSecureAdminConfiguration) return "A securely configured administrator login is required.";
+  await leadAccess("manage");
   const parsed = fields.safeParse(Object.fromEntries(form));
   if (!parsed.success) return "Enter a name, valid email and a password of 12–256 characters when setting a password.";
   const { name, email, password } = parsed.data;

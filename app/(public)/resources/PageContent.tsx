@@ -1,4 +1,5 @@
 "use client";
+import CharacterScene from "@/components/CharacterScene";
 
 import React, { useState } from "react";
 import Link from "next/link";
@@ -23,18 +24,31 @@ import {
 import { usePlatformData } from "@/components/PlatformDataContext";
 import { useLeadModal } from "@/components/LeadModalContext";
 import { ResourceData, InterviewQuestionData } from "@/lib/mock-data";
+import { latestInterviewQuestions, resumeFormats } from "@/lib/resource-library";
+
+const supersededResumes = new Set([
+  "/resources/templates/data-analyst-ats-resume-2026.docx",
+  "/resources/templates/full-stack-developer-resume.docx",
+  "/resources/templates/cloud-devops-sre-resume.docx",
+]);
 
 export default function ResourcesPage() {
-  const { resources, interviewQuestions } = usePlatformData();
+  const { resources, interviewQuestions: catalogQuestions } = usePlatformData();
   const { openLeadModal } = useLeadModal();
 
-  const [activeTab, setActiveTab] = useState<"ALL" | "RESUME" | "PRACTICE" | "QUESTIONS">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedToolCategory, setSelectedToolCategory] = useState("ALL");
   const [expandedQuestions, setExpandedQuestions] = useState<Record<string, boolean>>({});
 
   // Filter resources
-  const resumeTemplates = resources.filter((r: ResourceData) => r.type === "RESUME_TEMPLATE");
+  const resumeTemplates = [
+    ...resumeFormats.map(({ slug, ...item }) => ({ ...item, id: slug, fileUrl: `/resources/resumes/${slug}.docx`, fileSize: "DOCX" })),
+    ...resources.filter(r => r.type === "RESUME_TEMPLATE" && !supersededResumes.has(r.fileUrl) && /^(?:\/(?!\/)|https:\/\/)/i.test(r.fileUrl)),
+  ];
+  const interviewQuestions = [
+    ...latestInterviewQuestions,
+    ...catalogQuestions.filter(question => !latestInterviewQuestions.some(item => item.id === question.id)),
+  ];
   const practiceSheets = resources.filter((r: ResourceData) => r.type === "PRACTICE_SHEET");
 
   const toggleQuestion = (id: string) => {
@@ -76,10 +90,10 @@ export default function ResourcesPage() {
               <span>100% Free Career & Technical Prep Hub</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-              Free Developer & Analyst Resource Vault
+              Free tech and career resources
             </h1>
             <p className="mt-3 text-sm text-slate-300 leading-relaxed max-w-2xl">
-              ATS-tested resume templates, live interactive SQL compilers, corporate interview question banks, and lab exercises designed by senior architects to help you crack tech interviews.
+              Download editable résumés, practise SQL in your browser and prepare for Data Analytics and Digital Marketing interviews in Chennai or online.
             </p>
 
             {/* Quick Navigation Anchor Tabs */}
@@ -152,16 +166,16 @@ export default function ResourcesPage() {
                 <span>Job-Ready Formats</span>
               </div>
               <h2 className="text-2xl font-extrabold text-[#071938]">
-                ATS-Optimized Tech Resume Templates
+                Downloadable résumé templates
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Engineered for automated Applicant Tracking Systems at top MNCs, Zoho, Amazon, and Deloitte.
+                Editable, single-column Word formats for graduates and career changers. Replace the example text with your own work.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {resumeTemplates.map((item: ResourceData) => (
+            {resumeTemplates.map(item => (
               <div
                 key={item.id}
                 className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-blue-300 transition-all flex flex-col justify-between group" data-card-3d="learning" data-card-density="regular"
@@ -188,23 +202,18 @@ export default function ResourcesPage() {
                 <div className="pt-6 mt-4 border-t border-slate-100 flex items-center justify-between">
                   <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    Verified ATS Pass
+                    Editable template
                   </span>
 
-                  <button
-                    onClick={() =>
-                      openLeadModal(
-                        item.courseId || undefined,
-                        undefined,
-                        "BROCHURE_DOWNLOAD",
-                        item.fileUrl
-                      )
-                    }
+                  <a
+                    href={item.fileUrl}
+                    download
+                    aria-label={`Download ${item.title}`}
                     className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download</span>
-                  </button>
+                  </a>
                 </div>
               </div>
             ))}
@@ -288,10 +297,16 @@ export default function ResourcesPage() {
                 <span>Technical Q&A Vault</span>
               </div>
               <h2 className="text-2xl font-extrabold text-[#071938]">
-                Real MNC Technical Interview Questions
+                Technical interview practice questions
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Questions asked in recent technical rounds at Amazon, Zoho, Cognizant, and Infosys.
+                New practice scenarios and sample answers added in December 2026, followed by questions from the existing resource library.
+              </p>
+              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+                Topic references
+                <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/pl-300" className="underline">Microsoft Power BI</a>
+                <a href="https://support.google.com/google-ads/answer/2375435?hl=en" className="underline">Google Ads and GA4</a>
+                <a href="https://developers.google.com/search/docs/essentials" className="underline">Google Search Essentials</a>
               </p>
             </div>
 
@@ -328,6 +343,7 @@ export default function ResourcesPage() {
             <Search className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
             <input
               type="text"
+              aria-label="Search interview questions"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search interview questions by keyword (e.g. CTE, RLS, Generator, Docker)..."
@@ -350,6 +366,9 @@ export default function ResourcesPage() {
                     className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs transition-all" data-card-3d="learning" data-card-density="compact"
                   >
                     <button
+                      type="button"
+                      aria-expanded={Boolean(isOpen)}
+                      aria-controls={`interview-answer-${q.id}`}
                       onClick={() => toggleQuestion(q.id)}
                       className="w-full text-left p-5 flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
                     >
@@ -366,8 +385,7 @@ export default function ResourcesPage() {
                       </div>
                     </button>
 
-                    {isOpen && (
-                      <div className="p-5 pt-0 border-t border-slate-100 bg-[#F8FAFD]/70 animate-fade-in">
+                      <div id={`interview-answer-${q.id}`} hidden={!isOpen} className="p-5 pt-0 border-t border-slate-100 bg-[#F8FAFD]/70">
                         <div className="p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed mt-3">
                           <div className="font-extrabold text-[11px] text-blue-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
@@ -376,7 +394,6 @@ export default function ResourcesPage() {
                           <p>{q.answer || "Answer provided in detailed syllabus workbook."}</p>
                         </div>
                       </div>
-                    )}
                   </div>
                 );
               })
@@ -385,7 +402,8 @@ export default function ResourcesPage() {
         </section>
 
         {/* Global Enrollment Callout */}
-        <section className="bg-gradient-to-br from-[#071938] to-[#0f2956] text-white rounded-3xl p-8 sm:p-12 border border-[#0f2956] shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6" data-card-3d="learning" data-card-density="compact">
+        <section className="relative isolate overflow-hidden rounded-3xl border border-[#50301e] bg-gradient-to-br from-[#171514] to-[#392218] text-white shadow-xl">
+          <div className="relative z-10 space-y-5 p-7 sm:p-10 md:w-[68%]">
           <div className="space-y-2 max-w-xl">
             <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold uppercase border border-amber-500/30">
               Live Mentorship Available
@@ -412,6 +430,8 @@ export default function ResourcesPage() {
               Explore All Courses
             </Link>
           </div>
+          </div>
+          <CharacterScene variant="resources" />
         </section>
       </div>
     </div>

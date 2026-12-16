@@ -3,17 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "dev:public": "node scripts/local-portal.cjs public",
+    "dev:admin": "node scripts/local-portal.cjs admin",
+    "dev:marketing": "node scripts/local-portal.cjs marketing",
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push"
+    "prisma:push": "prisma db push",
+    "promo:studio": "remotion studio promo/index.tsx",
+    "promo:render": "remotion render promo/index.tsx DigitalMarketing public/media/digital-marketing.mp4 --codec=h264 --concurrency=4 --public-dir=promo/static",
+    "promo:poster": "remotion still promo/index.tsx DigitalMarketing public/media/digital-marketing-poster.jpg --frame=90 --public-dir=promo/static"
   },
   "dependencies": {
     "@babylonjs/core": "^9.26.0",
-    "@hookform/resolvers": "^3.9.1",
+    "@hookform/resolvers": "^5.9.2",
     "@prisma/client": "^5.22.0",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/player": "^4.0.549",
     "@types/jszip": "^3.4.0",
     "@types/three": "^0.186.0",
     "cloudinary": "^2.11.0",
@@ -21,23 +29,40 @@
     "gsap": "^3.15.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.468.0",
-    "next": "^15.0.3",
+    "next": "^15.5.29",
+    "node-html-parser": "^7.1.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.53.2",
-    "sharp": "^0.34.5",
+    "remotion": "^4.0.549",
+    "sanitize-html": "^2.18.2",
+    "sharp": "^0.35.6",
+    "sql.js": "^1.13.0",
     "tailwind-merge": "^2.5.5",
     "three": "^0.186.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@types/sanitize-html": "^2.16.0",
+    "@types/sql.js": "^1.16.1",
     "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
+    "embedded-postgres": "17.12.0-beta.19",
+    "postcss": "^8.5.34",
     "prisma": "^5.22.0",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3"
+  },
+  "workspaces": [
+    "apps/public",
+    "apps/admin",
+    "apps/marketing"
+  ],
+  "overrides": {
+    "next": {
+      "postcss": "8.5.34"
+    }
   }
 }

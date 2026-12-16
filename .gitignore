@@ -35,3 +35,6 @@ next-env.d.ts
 /PROJECT_REVIEW.md
 
 /.cms-media/
+/apps/*/public
+/.local-preview/
+/apps/*/.next*/

@@ -17,41 +17,55 @@ export interface SessionUser {
   version?: string;
 }
 
-const SESSION_COOKIE_NAME = "seeyam_admin_session";
-const PRIMARY_ADMIN_ID = "usr-admin-1";
+const marketing = process.env.SEEYAM_PORTAL === "marketing";
+const SESSION_COOKIE_NAME = marketing ? "seeyam_marketing_session" : "seeyam_admin_session";
+const SESSION_SECRET = (marketing ? process.env.MARKETING_SESSION_SECRET : process.env.SESSION_SECRET) || "";
+const adminPassword = (marketing ? process.env.MARKETING_ADMIN_PASSWORD : process.env.ADMIN_PASSWORD) || "";
+const configuredHash = marketing ? process.env.MARKETING_ADMIN_PASSWORD_HASH : process.env.ADMIN_PASSWORD_HASH;
+const validHash = /^[0-9a-f]{32}:[0-9a-f]{128}$/;
+const adminEmail = marketing ? process.env.MARKETING_ADMIN_EMAIL : process.env.ADMIN_EMAIL;
+const PRIMARY_ADMIN_ID = marketing ? "marketing-admin" : "usr-admin-1";
 const PRIMARY_ADMIN_NAME = "SEEYAM";
+const OWNER_ID = "marketing-owner";
+export type PortalRole = "SUPER_ADMIN" | "MARKETING_ADMIN" | "CLIENT_ADMIN" | "STAFF";
+export function portalRole(user: SessionUser): PortalRole {
+  if (user.role === "COUNSELOR") return "STAFF";
+  if (marketing) return user.id === OWNER_ID ? "SUPER_ADMIN" : "MARKETING_ADMIN";
+  return "CLIENT_ADMIN";
+}
 export const hasSecureAdminConfiguration = Boolean(
-  process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32 &&
-  process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 12
+  process.env.SEEYAM_PORTAL !== "public" && SESSION_SECRET.length >= 32 &&
+  (configuredHash ? validHash.test(configuredHash) : adminPassword.length >= 12) && (!marketing || adminEmail?.trim())
 );
-const SESSION_SECRET = process.env.SESSION_SECRET || "";
 
 // Environment-managed staff accounts.
 const DEFAULT_USERS: Array<SessionUser & { passwordHash: string }> = [
   {
     id: PRIMARY_ADMIN_ID,
-    email: process.env.ADMIN_EMAIL?.trim() || "admin@seeyam.com",
+    email: adminEmail?.trim() || "admin@seeyam.com",
     name: PRIMARY_ADMIN_NAME,
     role: "ADMIN",
-    passwordHash: hashPassword(process.env.ADMIN_PASSWORD || ""),
+    passwordHash: configuredHash || bootstrapHash(adminPassword),
   },
   {
     id: "usr-counselor-1",
     email: "counselor@seeyam.com",
     name: "Priya Sharma (Senior Counselor)",
     role: "COUNSELOR",
-    passwordHash: hashPassword(process.env.COUNSELOR_PASSWORD || ""),
+    passwordHash: bootstrapHash(process.env.COUNSELOR_PASSWORD || ""),
   },
 ];
 
-export function hashPassword(password: string): string {
-  return crypto.createHash("sha256").update(password + SESSION_SECRET).digest("hex");
+function bootstrapHash(password: string): string {
+  if (!password) return "";
+  const salt = crypto.randomBytes(16).toString("hex");
+  return salt + ":" + crypto.scryptSync(password, salt, 64).toString("hex");
 }
 
 export function signToken(payload: SessionUser, maxAgeSeconds: number = 86400 * 7): string {
   if (!hasSecureAdminConfiguration) throw new Error("Staff sign-in is not configured.");
   const expiresAt = Date.now() + maxAgeSeconds * 1000;
-  const data = JSON.stringify({ ...payload, exp: expiresAt });
+  const data = JSON.stringify({ ...payload, audience: marketing ? "marketing" : "admin", exp: expiresAt });
   const base64Data = Buffer.from(data).toString("base64url");
   const signature = crypto
     .createHmac("sha256", SESSION_SECRET)
@@ -78,7 +92,8 @@ export function verifyToken(token: string): SessionUser | null {
     const jsonString = Buffer.from(base64Data, "base64url").toString("utf-8");
     const payload = JSON.parse(jsonString);
 
-    if (!Number.isFinite(payload.exp) || Date.now() >= payload.exp ||
+    if ((payload.audience ?? "admin") !== (marketing ? "marketing" : "admin") ||
+      !Number.isFinite(payload.exp) || Date.now() >= payload.exp ||
       !["ADMIN", "COUNSELOR"].includes(payload.role)) {
       return null; // Expired
     }
@@ -115,6 +130,8 @@ export async function getSession(): Promise<SessionUser | null> {
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
     if (!token) return null;
     const user = verifyToken(token);
+    if (user?.id === OWNER_ID && (!marketing || !process.env.MARKETING_OWNER_PASSWORD_HASH ||
+      process.env.MARKETING_OWNER_EMAIL?.trim().toLowerCase() !== user.email)) return null;
     if (user?.role === "ADMIN" && user.id === PRIMARY_ADMIN_ID) {
       return { ...user, name: PRIMARY_ADMIN_NAME };
     }
@@ -122,6 +139,7 @@ export async function getSession(): Promise<SessionUser | null> {
       const current = await prisma.user.findUnique({ where: { id: user.id } });
       if (!current?.active || current.role !== "COUNSELOR" || current.updatedAt.toISOString() !== user.version) return null;
     }
+    if (marketing && user?.id !== PRIMARY_ADMIN_ID && user?.id !== OWNER_ID) return null;
     return user;
   } catch {
     return null;
@@ -136,17 +154,28 @@ export async function destroySession() {
 export async function authenticateUser(email: string, password: string): Promise<SessionUser | null> {
   if (!hasSecureAdminConfiguration) return null;
   const normalizedEmail = email.trim().toLowerCase();
-  const passwordHash = hashPassword(password);
+  if (marketing && process.env.MARKETING_OWNER_EMAIL?.trim().toLowerCase() === normalizedEmail) {
+    const stored = process.env.MARKETING_OWNER_PASSWORD_HASH;
+    if (!stored || !/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(stored) || password.length > 256) return null;
+    const candidate = await counselorPasswordHash(password, stored.split(":")[0]);
+    if (!crypto.timingSafeEqual(Buffer.from(candidate), Buffer.from(stored))) return null;
+    return { id: OWNER_ID, email: normalizedEmail, name: "SEEYAM Owner", role: "ADMIN" };
+  }
+  if (password.length > 256) return null;
 
   const found = DEFAULT_USERS.find(
-    (u) => (u.role === "ADMIN" || Boolean(process.env.COUNSELOR_PASSWORD)) &&
+    (u) => (u.role === "ADMIN" || (!marketing && Boolean(process.env.COUNSELOR_PASSWORD))) &&
       u.email.toLowerCase() === normalizedEmail
   );
 
-  if (found && !crypto.timingSafeEqual(Buffer.from(found.passwordHash), Buffer.from(passwordHash))) return null;
+  if (found) {
+    if (!validHash.test(found.passwordHash)) return null;
+    const computed = await counselorPasswordHash(password, found.passwordHash.split(":")[0]);
+    if (!crypto.timingSafeEqual(Buffer.from(found.passwordHash), Buffer.from(computed))) return null;
+  }
 
   if (!found) {
-    if (!prisma || password.length > 256) return null;
+    if (marketing || !prisma || password.length > 256) return null;
     const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (!user?.active || user.role !== "COUNSELOR" || !/^[0-9a-f]{32}:[0-9a-f]{128}$/.test(user.passwordHash)) return null;
     const computed = await counselorPasswordHash(password, user.passwordHash.split(":")[0]);

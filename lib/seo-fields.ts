@@ -36,9 +36,13 @@ export const seoFields = z.object({
   canonical: url,
   ogTitle: field(150),
   ogDescription: field(400),
+  twitterTitle: field(150).default(""),
+  twitterDescription: field(400).default(""),
+  twitterImage: url.default(""),
   socialImage: url,
   imageAlt: field(250),
   indexing: z.enum(["inherit", "index", "noindex"]),
+  follow: z.enum(["","nofollow"]).default(""),
   structuredData: field(12000).superRefine((value, ctx) => {
     if (!value) return;
     try { parseStructuredData(value); } catch (error) {
@@ -51,6 +55,7 @@ export type SeoFields = z.infer<typeof seoFields>;
 export const emptySeo: SeoFields = {
   title: "", description: "", focusKeywords: "", canonical: "", ogTitle: "",
   ogDescription: "", socialImage: "", imageAlt: "", indexing: "inherit", structuredData: "",
+  twitterTitle:"", twitterDescription:"", twitterImage:"", follow:"",
 };
 
 const crawlPath = z.string().trim().max(240).regex(/^\/[A-Za-z0-9_./*%?&=$-]*$/).refine(path => !path.startsWith("//"));

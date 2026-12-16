@@ -30,7 +30,7 @@ export default function OperationsEditor({area,rows,options,canEdit}:{area:Area;
  }
  const importing=area==="students"&&editing==="new"&&Boolean(values.lead_id);
  return <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-8">
-  <header className="rounded-3xl border border-violet-200 bg-gradient-to-r from-violet-100 via-white to-sky-100 p-5 sm:p-7">
+  <header className="admin-page-heading rounded-3xl border border-orange-200 bg-gradient-to-r from-orange-100 via-white to-sky-100 p-5 sm:p-7">
    <Link href="/admin" className="text-sm font-semibold text-blue-700">Dashboard</Link>
    <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
     <div><h1 className="text-3xl font-extrabold tracking-tight text-[#071938]">{config.title}</h1><p className="mt-2 text-sm text-slate-600">{config.description}</p></div>

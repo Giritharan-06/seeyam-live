@@ -1,3 +1,5 @@
+import { extractYoutubeId } from "../utils";
+
 export type InputType =
   | "text"
   | "paragraph"
@@ -35,7 +37,7 @@ export const sections = [
   "counseling",
 ];
 export const fields = {
-  page: [f("path","Public URL","text",true), f("title","Section heading","text",true), f("description","Page introduction","paragraph"), image, f("imageAlt","Image alternative text"), f("cta","Button label"), f("href","Button destination","url")],
+  page: [f("path","Public URL","text",true), f("title","Section heading","text",true), f("description","Page introduction","paragraph"), f("bodyHeading","Content heading"), f("body","Page content","paragraph"), image, f("imageAlt","Image alternative text"), f("cta","Button label"), f("href","Button destination","url"), f("faqs","FAQs · question | answer per line","lines")],
   seo: [
     f("path", "Public page path", "text", true),
     f("title", "Meta title"),
@@ -44,6 +46,10 @@ export const fields = {
     f("canonical", "Canonical URL", "url"),
     f("ogTitle", "Open Graph title"),
     f("ogDescription", "Open Graph description", "paragraph"),
+    f("twitterTitle","Twitter card title"),
+    f("twitterDescription","Twitter card description","paragraph"),
+    f("twitterImage","Twitter card image","image"),
+    f("follow","Follow directive (leave blank or enter nofollow)"),
     f("socialImage", "Social sharing image", "image"),
     f("imageAlt", "Image alternative text"),
     f("indexing", "Indexing (inherit, index, noindex)"),
@@ -67,6 +73,22 @@ export const fields = {
     f("featured", "Featured course IDs · one per line", "lines"),
     f("testimonials", "Featured student review IDs · one per line", "lines"),
     f("sections", "Visible sections · one per line in display order", "lines"),
+    f("imageAlt","Hero image alternative text"),
+    f("navHome","Navigation · Home"),
+    f("navCourses","Navigation · Courses"),
+    f("navAbout","Navigation · About"),
+    f("navReviews","Navigation · Reviews"),
+    f("navContact","Navigation · Contact"),
+    f("navPlacements","Navigation · Placements"),
+    f("navResources","Navigation · Resources"),
+    f("navCampus","Navigation · Campus"),
+    f("demoButton","Navigation demo button"),
+    f("demoTitle","Demo request heading"),
+    f("demoIntro","Demo request introduction","paragraph"),
+    f("demoSubmit","Demo request button"),
+    f("footerAbout","Footer introduction","paragraph"),
+    f("footerHours","Footer opening hours"),
+    f("footerCopyright","Footer copyright"),
   ],
   about: [
     f("intro", "Company introduction"),
@@ -75,6 +97,10 @@ export const fields = {
     f("vision", "Vision", "paragraph"),
     f("values", "Core values · title | description per line", "lines"),
     image,
+    f("imageAlt","About image alternative text"),
+    f("videoEnabled","Show About video","check"),
+    f("videoUrl","About YouTube URL","url"),
+    f("videoTitle","About video title"),
   ],
   contact: [
     f("phone", "Primary phone"),
@@ -101,6 +127,7 @@ export const fields = {
     ),
     f("highlights", "Features · one per line", "lines"),
     image,
+    f("imageAlt","Course image alternative text"),
     order,
     f("featured", "Featured", "check"),
   ],
@@ -207,6 +234,8 @@ export function validate(kind: Kind, raw: unknown): Values {
         (field.key === "rating" && !/^[1-5]$/.test(v)) ||
         (field.key === "slug" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)) ||
         (field.key === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) ||
+        (field.key === "videoUrl" && !extractYoutubeId(v)) ||
+        (field.key === "faqs" && lines(v).some(row=>!row.split("|")[0]?.trim() || !row.split("|")[1]?.trim())) ||
         (field.type === "date" && !/^\d{4}-\d\d-\d\d$/.test(v)) ||
         (field.key === "sections" &&
           lines(v).some((k) => !sections.includes(k))) ||

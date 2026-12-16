@@ -487,6 +487,25 @@
 
 /* Shared interactive accessibility */
 :where(a, button, input, select, textarea):focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+
+.skip-to-content {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #171412;
+  color: white;
+  font-weight: 700;
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-to-content:focus {
+  transform: none;
+  outline: 3px solid #c45b17;
+  outline-offset: 3px;
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
 @media (prefers-reduced-motion: no-preference) {
   .public-enquiry-prompt[open] { animation: public-enquiry-arrive 220ms ease-out; }
@@ -667,6 +686,19 @@
 .seeyam-public .seeyam-wordmark { color: #a23b06; }
 .seeyam-public .premiere-nav .seeyam-wordmark { color: #ff9a4e; }
 .seeyam-public .premiere-nav .seeyam-wordmark + span { color: inherit; }
+
+.seeyam-brand-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.seeyam-brand-mark > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .seeyam-public .premiere-nav .leading-tight > div:last-child { color: #ffffff; }
 .premiere-course { flex-direction: column; }
 .premiere-course-image { flex: 0 0 auto; aspect-ratio: 16 / 8; }

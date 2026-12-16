@@ -22,13 +22,13 @@ export async function getBranchBySlug(slug: string): Promise<BranchData | undefi
 export async function createBranch(formData: BranchCreateInput): Promise<ActionResult<BranchData>> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const validated = branchCreateSchema.safeParse(formData);
 
     if (!validated.success) {
       return {
         success: false,
-        message: validated.error.errors[0]?.message || "Please fill all required branch fields properly.",
+        message: validated.error.issues[0]?.message || "Please fill all required branch fields properly.",
       };
     }
 
@@ -69,7 +69,7 @@ export async function updateBranch(
 ): Promise<ActionResult<BranchData>> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const updated = await db.updateBranch(id, data);
     if (!updated) {
       return {
@@ -99,7 +99,7 @@ export async function updateBranch(
 export async function deleteBranch(id: string, replacement?: string): Promise<ActionResult<boolean> & {linked?:boolean}> {
   try {
     const session = await getSession();
-    if (!hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
+    if (process.env.SEEYAM_PORTAL !== "marketing" || !hasSecureAdminConfiguration || session?.role !== "ADMIN") return { success: false, message: "Please sign in with an authorized staff account." };
     const deleted = await db.deleteBranch(id, replacement);
     if (!deleted) {
       return {

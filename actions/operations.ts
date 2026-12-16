@@ -3,11 +3,13 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { isArea } from "@/lib/operations/areas";
 import { operationsUser,saveRecord } from "@/lib/operations/store";
+import { leadNotices } from "@/lib/lead-notices";
 
 const uuid = /^[a-f0-9-]{36}$/i;
 export async function getNotificationInbox() {
  const user = await operationsUser("notifications");
  if (!user) return null;
+ const leads = await leadNotices().catch(()=>[]);
  try {
   const [items, counts] = await prisma.$transaction([
    prisma.$queryRaw<{id:string; title:string; body:string; unread:boolean}[]>`
@@ -17,8 +19,8 @@ export async function getNotificationInbox() {
    prisma.$queryRaw<{total:number}[]>`SELECT count(*)::int AS total FROM ops_notifications n
     WHERE NOT EXISTS (SELECT 1 FROM ops_notification_reads r WHERE r.notification_id=n.id AND r.reader_id=${user.id})`,
   ]);
-  return {items, unread:counts[0].total};
- } catch { return null; }
+  return {items:[...leads,...items].slice(0,8), unread:counts[0].total+leads.filter(item=>item.unread).length};
+ } catch { return {items:leads.slice(0,8),unread:leads.filter(item=>item.unread).length}; }
 }
 export async function updateOperation(area:string,id:string|null,values:Record<string,string>){
  if(!isArea(area) || (id && !uuid.test(id)) || !await operationsUser(area,true)) return {ok:false,message:"You do not have access to change this record."};
@@ -37,6 +39,14 @@ export async function updateOperation(area:string,id:string|null,values:Record<s
 }
 export async function setNotificationRead(id:string,read:boolean){
  const user=await operationsUser("notifications");
+ if (user && /^(new|due)-[\w-]{1,100}$/.test(id)) {
+   const visible = (await leadNotices()).some(item=>item.id===id);
+   if (!visible) return {ok:false,message:"Notification unavailable."};
+   const key = "leadNoticeRead:"+user.id+":"+id;
+   if (read) await prisma.siteSetting.upsert({where:{key},create:{key,value:true},update:{value:true}});
+   else await prisma.siteSetting.deleteMany({where:{key}});
+   return {ok:true,message:read?"Marked as read.":"Marked as unread."};
+ }
  if(!user || !uuid.test(id))return {ok:false,message:"Notification unavailable."};
  try {
   if(read) await prisma.$executeRaw`INSERT INTO ops_notification_reads(notification_id,reader_id)

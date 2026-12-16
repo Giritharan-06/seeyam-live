@@ -1,0 +1,124 @@
+.section {
+  scroll-margin-top: 6rem;
+  padding-block: clamp(2.75rem, 6vw, 5.5rem);
+  background: #fffaf6;
+}
+
+.panel {
+  display: grid;
+  gap: clamp(1.65rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 3.65rem);
+  border: 1px solid #eddacd;
+  border-radius: clamp(1.25rem, 2.5vw, 2rem);
+  background: radial-gradient(ellipse at 0 100%, #fae2d0, transparent 60%), #fff4ea;
+}
+
+.intro { min-width: 0; }
+
+.intro .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin: 0 0 .9rem;
+  color: #923b11;
+  font-size: .73rem;
+  font-weight: 750;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  flex: 0 0 1.1rem;
+  height: 2px;
+  background: #d05a20;
+  content: "";
+}
+
+.intro h2 {
+  color: #211913;
+  font-size: clamp(2.2rem, 4.4vw, 4.2rem);
+  font-weight: 830;
+  letter-spacing: -.065em;
+  line-height: 1.04;
+}
+
+.intro h2 span { display: block; color: #aa430d; }
+
+.intro > p:not(.eyebrow) {
+  max-width: 28ch;
+  margin-top: .95rem;
+  color: #5c493e;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 2.75rem;
+  margin-top: 1.2rem;
+  color: #842f0b;
+  font-size: .88rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+
+.link:hover { color: #552009; }
+.link:focus-visible { outline: 2px solid #9f3e0e; outline-offset: 4px; }
+.link svg { flex: none; }
+
+.logos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e9dfd7;
+  border-radius: 1rem;
+  background: #ebe2da;
+  list-style: none;
+}
+
+.cell {
+  --logo-height: clamp(1.75rem, 3vw, 2.25rem);
+  display: grid;
+  min-height: clamp(3.75rem, 6.2vw, 5.15rem);
+  min-width: 0;
+  padding: .55rem clamp(.55rem, 1.5vw, 1rem);
+  place-items: center;
+  background: white;
+}
+
+.logo {
+  position: relative;
+  display: block;
+  width: min(100%, 7.9rem, calc(var(--logo-height) * var(--logo-ratio)));
+  aspect-ratio: var(--logo-ratio);
+}
+
+.crop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--crop-width);
+  height: var(--crop-height);
+  transform: translate(-50%, -50%) rotate(var(--crop-turn));
+  background-image: url("/images/industry-logos.webp");
+  background-position: var(--art-x) var(--art-y);
+  background-size: var(--art-width) var(--art-height);
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+}
+
+@media (min-width: 520px) {
+  .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 920px) {
+  .panel { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+}

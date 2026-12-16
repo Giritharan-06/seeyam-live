@@ -2,6 +2,7 @@ import type { PlatformSettings } from "./wordpress";
 
 export const SEEYAM_CONTACT = {
   phone: "+919443594435",
+  secondaryPhone: "+919003399196",
   whatsapp: "+919003790017",
   email: "Seeyam.tech@gmail.com",
   streetAddress: "First floor, Neela Arcade, No. 7, 200 Feet Radial Rd, Thoraipakkam",
@@ -41,8 +42,10 @@ export function mapLinkFromEmbed(embedUrl: string) {
 
 export function contactDetails(settings?: PlatformSettings) {
   const address = settings?.contact_address?.trim() || defaultAddress;
+  const phone = settings?.footer_phone || settings?.navbar_helpline_phone || SEEYAM_CONTACT.phone;
   return {
-    phone: settings?.footer_phone || settings?.navbar_helpline_phone || SEEYAM_CONTACT.phone,
+    phone,
+    phones: [phone, SEEYAM_CONTACT.secondaryPhone].filter((value, index, values) => values.findIndex(other => phoneHref(other) === phoneHref(value)) === index),
     whatsapp: settings?.contact_whatsapp || SEEYAM_CONTACT.whatsapp,
     email: settings?.footer_email || SEEYAM_CONTACT.email,
     address,

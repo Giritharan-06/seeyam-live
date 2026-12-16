@@ -1,8 +1,11 @@
 "use client";
+import { trackLead } from "@/lib/tracking-client";
+import { attributedSource, leadAttribution } from "@/components/CampaignCapture";
+import CharacterScene from "@/components/CharacterScene";
 
 import { suppressEnquiryPrompt } from "@/lib/enquiry-prompt";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Phone,
@@ -25,11 +28,11 @@ import { usePlatformData } from "@/components/PlatformDataContext";
 import { decodeHtml } from "@/lib/utils";
 import CampusMap from "@/components/CampusMap";
 import { contactDetails, phoneHref, SEEYAM_CAMPUS, whatsappHref } from "@/lib/contact";
-import { ClarityPreferencesButton } from "@/components/ClarityPreferences";
+import { openTrackingPreferencesEvent } from "@/lib/tracking-client";
 
 const FAQS = [
   {
-    q: "How does Seeyam Technologies guarantee 100% placement assistance?",
+    q: "How does SEEYAM guarantee 100% placement assistance?",
     a: "We have an active corporate relations network of 200+ IT hiring partners. After completing your capstone projects, our placement cell conducts mock technical interviews, resume optimization, and schedules unlimited interview drives until you receive your offer letter.",
   },
   {
@@ -65,7 +68,25 @@ export default function ContactPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const form = useRef<HTMLFormElement>(null);
+  const confirmation = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (success) confirmation.current?.focus();
+  }, [success]);
+
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [fieldErrors]);
+
+  function errorAttributes(field: keyof typeof formData) {
+    return fieldErrors[field]?.length ? {
+      "aria-invalid": true as const,
+      "aria-describedby": "contact-error-" + field,
+    } : {};
+  }
 
   // Dynamic FAQs from WordPress settings or fallback list
   let faqList = FAQS;
@@ -80,26 +101,34 @@ export default function ContactPage() {
     }
   }
 
-  const { phone, whatsapp, email: contactEmail, displayAddress, maps } = contactDetails(siteSettings);
+  const { phones, whatsapp, email: contactEmail, displayAddress, maps } = contactDetails(siteSettings);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setFieldErrors({});
     setSuccess(null);
 
     const res = await submitPublicLead({
       fullName: formData.fullName,
       email: formData.email,
       phone: formData.phone,
-      courseId: formData.courseId || courses[0]?.id,
-      branchId: formData.branchId || branches[0]?.id,
-      source: "Contact Page Form",
-    });
+      courseId: formData.courseId || courses[0]?.id || "",
+      branchId: formData.branchId || branches[0]?.id || "",
+      notes: formData.notes,
+      ...leadAttribution(),
+      source: attributedSource("Contact Page Form"),
+    }).catch(() => null);
 
     setLoading(false);
+    if (!res) {
+      setError("We could not send your enquiry. Please try again.");
+      return;
+    }
 
     if (res.success) {
+      trackLead(res.data?.receipt,"ENQUIRY");
       suppressEnquiryPrompt();
       setSuccess(res.message);
       setFormData({
@@ -111,6 +140,7 @@ export default function ContactPage() {
         notes: "",
       });
     } else {
+      setFieldErrors(res.errors ?? {});
       setError(res.message);
     }
   };
@@ -141,19 +171,28 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: Inquiry Form Card */}
           <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-xl space-y-6" data-card-3d="review" data-card-density="compact">
-            <div>
+            <div className="relative isolate overflow-hidden rounded-2xl bg-[#fff2e8]">
+              <div className="relative z-10 p-5 md:min-h-44 md:w-[63%] md:p-6">
               <h2 className="text-2xl font-extrabold text-[#071938]">
                 Book Your Free Demo & Counseling Session
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 Fill out your details below. Our academic advisor will contact you within 15 minutes.
               </p>
+              </div>
+              <CharacterScene variant="contact" />
             </div>
 
             {error && (
-              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2" data-card-3d="review" data-card-density="compact">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                <span>{error}</span>
+              <div role="alert" className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2" data-card-3d="review" data-card-density="compact">
+                <AlertCircle aria-hidden="true" className="w-4 h-4 text-rose-600 shrink-0" />
+                <div>
+                  <p>{error}</p>
+                  {Object.keys(fieldErrors).length > 0 && <ul className="mt-1 list-disc pl-4">
+                    {Object.entries(fieldErrors).map(([field, messages]) =>
+                      <li key={field} id={"contact-error-" + field}>{messages.join(" ")}</li>)}
+                  </ul>}
+                </div>
               </div>
             )}
 
@@ -162,7 +201,7 @@ export default function ContactPage() {
                 <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 mx-auto flex items-center justify-center">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h4 className="font-extrabold text-base">Inquiry Successfully Registered!</h4>
+                <h4 ref={confirmation} tabIndex={-1} className="font-extrabold text-base">Inquiry Successfully Registered!</h4>
                 <p className="text-xs text-blue-700 max-w-sm mx-auto">{success}</p>
                 <div className="pt-2">
                   <a
@@ -177,14 +216,15 @@ export default function ContactPage() {
             )}
 
             {!success && (
-              <form data-clarity-mask="true" onSubmit={handleSubmit} className="space-y-4 text-xs">
+              <form data-clarity-mask="true" ref={form} onSubmit={handleSubmit} aria-busy={loading} className="space-y-4 text-xs">
                 {/* Full Name */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label htmlFor="contact-full-name" className="block font-bold text-slate-700 mb-1">
                     Your Full Name <span className="text-red-500">*</span>
                   </label>
                   <input
-                    type="text"
+                    id="contact-full-name" autoComplete="name" maxLength={100} type="text"
+                    {...errorAttributes("fullName")}
                     required
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
@@ -196,11 +236,12 @@ export default function ContactPage() {
                 {/* Email & Phone */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label htmlFor="contact-email" className="block font-bold text-slate-700 mb-1">
                       Email Address <span className="text-red-500">*</span>
                     </label>
                     <input
-                      type="email"
+                      id="contact-email" autoComplete="email" maxLength={254} type="email"
+                      {...errorAttributes("email")}
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -210,11 +251,12 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label htmlFor="contact-phone" className="block font-bold text-slate-700 mb-1">
                       Phone Number <span className="text-red-500">*</span>
                     </label>
                     <input
-                      type="tel"
+                      id="contact-phone" autoComplete="tel" maxLength={25} type="tel"
+                      {...errorAttributes("phone")}
                       required
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -227,10 +269,11 @@ export default function ContactPage() {
                 {/* Course & Branch selection */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label htmlFor="contact-course" className="block font-bold text-slate-700 mb-1">
                       Interested Course <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <select id="contact-course" required
+                      {...errorAttributes("courseId")}
                       value={formData.courseId || courses[0]?.id}
                       onChange={(e) => setFormData({ ...formData, courseId: e.target.value })}
                       className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-600 bg-slate-50 focus:bg-white"
@@ -244,10 +287,11 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label htmlFor="contact-campus" className="block font-bold text-slate-700 mb-1">
                       Nearest Branch Campus <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <select id="contact-campus" required
+                      {...errorAttributes("branchId")}
                       value={formData.branchId || branches[0]?.id}
                       onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
                       className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:border-blue-600 bg-slate-50 focus:bg-white"
@@ -263,11 +307,12 @@ export default function ContactPage() {
 
                 {/* Notes */}
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label htmlFor="contact-notes" className="block font-bold text-slate-700 mb-1">
                     Your Learning Goal or Questions (Optional)
                   </label>
                   <textarea
-                    rows={3}
+                    id="contact-notes" rows={3} maxLength={500}
+                    {...errorAttributes("notes")}
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     placeholder="e.g. Non-IT to IT career switch, batch timing preferences, fee installments..."
@@ -275,10 +320,11 @@ export default function ContactPage() {
                   />
                 </div>
 
-                {/* Submit Button in Elegant Gold */}
+                <p className="text-sm leading-relaxed text-slate-600">SEEYAM uses your contact details and course preferences to respond to your enquiry and arrange your demo.</p>
+                {(!courses.length || !branches.length) && <p role="status" className="text-sm text-slate-700">Online booking is temporarily unavailable. Please call us for assistance.</p>}
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || !courses.length || !branches.length}
                   className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white font-extrabold text-sm shadow-xl shadow-amber-500/25 transition-all hover:scale-[1.01] active:scale-100 flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {loading ? (
@@ -308,13 +354,13 @@ export default function ContactPage() {
               </p>
 
               <div className="space-y-3 pt-2">
-                <a href={phoneHref(phone)} className="flex items-center gap-3 rounded-2xl border border-[#16356c] bg-[#0b224d] p-3.5 transition-colors hover:bg-[#102d64]">
+                {phones.map((number, index) => <a key={number} href={phoneHref(number)} className="flex items-center gap-3 rounded-2xl border border-[#16356c] bg-[#0b224d] p-3.5 transition-colors hover:bg-[#102d64]">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white"><Phone className="h-5 w-5" /></div>
                   <div>
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Direct line</div>
-                    <div className="text-sm font-extrabold text-white">{phone}</div>
+                    <div className="text-[10px] font-bold uppercase text-slate-400">{index === 0 ? "Direct line" : "Alternate call number"}</div>
+                    <div className="text-sm font-extrabold text-white">{number}</div>
                   </div>
-                </a>
+                </a>)}
 
                 <a
                   href={whatsappHref(whatsapp)}
@@ -383,25 +429,35 @@ export default function ContactPage() {
                 className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs"
               >
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`contact-faq-${idx}`}
                   onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                   className="w-full p-4 sm:p-5 text-left font-bold text-sm text-[#071938] flex items-center justify-between hover:bg-slate-50 transition-colors"
                 >
                   <span>{faq.q}</span>
-                  <span className="text-blue-600 font-extrabold text-lg ml-2">
+                  <span aria-hidden="true" className="text-blue-600 font-extrabold text-lg ml-2">
                     {isOpen ? "−" : "+"}
                   </span>
                 </button>
-                {isOpen && (
-                  <div className="px-4 sm:px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
-                    {faq.a}
-                  </div>
-                )}
+                <div id={`contact-faq-${idx}`} hidden={!isOpen} className="px-4 sm:px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
+                  {faq.a}
+                </div>
               </div>
             );
           })}
         </div>
-        <div className="mt-6 text-center"><ClarityPreferencesButton /></div>
       </section>
+      <div className="mx-auto mt-6 max-w-4xl px-4 text-sm sm:px-6 lg:px-8">
+        <button
+          id="privacy-choices"
+          type="button"
+          className="min-h-11 text-slate-700 underline underline-offset-4 scroll-mt-28"
+          onClick={() => window.dispatchEvent(new Event(openTrackingPreferencesEvent))}
+        >
+          Privacy choices
+        </button>
+      </div>
     </div>
   );
 }

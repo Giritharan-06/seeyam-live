@@ -1,3 +1,5 @@
+import { recordMissingPage } from "@/lib/technical-seo";
+import { seeyamLogo } from "@/lib/brand-assets";
 import PageStructuredData from "@/components/PageStructuredData";
 import { withPageSeo } from "@/lib/seo";
 import React from "react";
@@ -52,10 +54,9 @@ export async function generateMetadata({
     description: post.summary,
     keywords: [
       post.title,
-      `${post.category} Chennai`,
-      "IT Career Guide",
-      "Tech Salaries India 2026",
-      "Seeyam Technologies",
+      post.category,
+      post.targetCourseTitle,
+      "SEEYAM",
     ],
     openGraph: {
       title: post.title,
@@ -72,6 +73,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = BLOG_POSTS.find((p) => p.slug === slug);
 
   if (!post) {
+    await recordMissingPage("/blog/"+slug);
     notFound();
   }
 
@@ -91,10 +93,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     },
     "publisher": {
       "@type": "EducationalOrganization",
-      "name": "Seeyam Technologies",
+      "name": "SEEYAM",
       "logo": {
         "@type": "ImageObject",
-        "url": absoluteSiteUrl("/seeyam-lion.png"),
+        "url": absoluteSiteUrl(seeyamLogo),
       },
     },
     "datePublished": post.publishedDate,
@@ -106,17 +108,17 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <PageStructuredData path={`/blog/${post.slug}`} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c") }}
       />
 
       {/* Breadcrumb Header */}
       <div className="bg-[#071938] border-b border-[#0f2956] py-3 text-xs text-slate-300">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2">
-          <Link href="/" className="hover:text-blue-400">
+          <Link href="/" className="shrink-0 hover:text-blue-400">
             Home
           </Link>
           <ChevronRight className="w-3 h-3 text-slate-500" />
-          <Link href="/blog" className="hover:text-blue-400">
+          <Link href="/blog" className="shrink-0 hover:text-blue-400">
             Career Insights
           </Link>
           <ChevronRight className="w-3 h-3 text-slate-500" />
@@ -203,7 +205,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </h3>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              Join Seeyam Technologies for structured mentorship, 5+ live production projects, and 100% placement assurance with top hiring MNCs.
+              Join SEEYAM for structured mentorship, 5+ live production projects, and 100% placement assurance with top hiring MNCs.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-3">

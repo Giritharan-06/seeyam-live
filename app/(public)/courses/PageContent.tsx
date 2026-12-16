@@ -1,4 +1,5 @@
 "use client";
+import CharacterScene from "@/components/CharacterScene";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -60,14 +61,14 @@ function CoursesListingContent() {
               <span>Our Courses</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              Explore our <span className="premiere-first-accent">training courses</span>
+              IT courses in Chennai <span className="premiere-first-accent">and live online</span>
             </h1>
             <p className="mt-3 text-slate-300 text-xs sm:text-sm leading-relaxed">
               Compare programmes, learning modes, and upcoming batches.
             </p>
           </div>
         </div>
-        <img className="public-banner-photo" src="/images/redesign/courses-hero.webp" alt="" fetchPriority="high" />
+        <CharacterScene variant="courses" />
       </section>
 
       <div className="premiere-container py-6"><ChennaiCourseLinks /></div>

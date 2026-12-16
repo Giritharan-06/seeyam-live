@@ -33,9 +33,18 @@ export function formatCurrency(amount: number): string {
 
 export function extractYoutubeId(url: string): string | null {
   if (!url) return null;
-  const regExp = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/;
-  const match = url.match(regExp);
-  return match && match[1] ? match[1] : null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+    const host = parsed.hostname.replace(/^www\./, "");
+    const path = parsed.pathname;
+    let id: string | null = null;
+    if (host === "youtu.be") id = path.slice(1);
+    else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+      id = path === "/watch" ? parsed.searchParams.get("v") : path.match(/^\/(?:embed|v|shorts)\/([\w-]+)\/?$/)?.[1] ?? null;
+    }
+    return id && /^[\w-]{11}$/.test(id) ? id : null;
+  } catch { return null; }
 }
 
 export function extractYoutubeEmbedUrl(url: string): string {
@@ -43,11 +52,7 @@ export function extractYoutubeEmbedUrl(url: string): string {
   if (id) {
     return `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&rel=0&modestbranding=1`;
   }
-  if (url && url.includes("youtube.com/embed/")) {
-    return url;
-  }
-  // Default fallback YouTube video (e.g. Next.js / Tech showcase)
-  return "https://www.youtube-nocookie.com/embed/kqtD5dpn9C8?autoplay=0&rel=0&modestbranding=1";
+  return "";
 }
 
 export function decodeHtml(html: string): string {

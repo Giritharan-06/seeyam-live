@@ -9,8 +9,8 @@ import type { SeoSettings } from "@/lib/seo-store";
 
 const panel = "min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6";
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800";
-const button = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-50";
-const link = "inline-flex items-center gap-1 font-semibold text-indigo-700 hover:underline";
+const button = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-800 disabled:opacity-50";
+const link = "inline-flex items-center gap-1 font-semibold text-orange-700 hover:underline";
 
 type Result = { success?: boolean; message: string };
 
@@ -28,7 +28,7 @@ function PageEditor({ target, initial, writable, origin }: {
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState(false);
   const dirty = JSON.stringify(fields) !== JSON.stringify(savedFields);
-  const title = fields.title || (target.path === "/" ? target.title : target.title + " | Seeyam Technologies");
+  const title = fields.title || (target.path === "/" ? target.title : target.title + " | SEEYAM");
   const description = fields.description || target.description;
   const pageUrl = origin + target.path;
   const socialImage = fields.socialImage || target.image;
@@ -39,7 +39,7 @@ function PageEditor({ target, initial, writable, origin }: {
     const parsed = seoFields.safeParse(fields);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
-      setResult({ message: (issue.path.length ? `${issue.path[0]}: ` : "") + issue.message });
+      setResult({ message: (issue.path.length ? `${String(issue.path[0])}: ` : "") + issue.message });
       return;
     }
     setPending(true);
@@ -74,7 +74,7 @@ function PageEditor({ target, initial, writable, origin }: {
     <form className={panel + " space-y-5"} onSubmit={save}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div><h2 className="text-lg font-bold">Edit SEO</h2><p className="break-all text-sm text-slate-600">{target.path}</p></div>
-        <a className={link + " text-sm"} href={target.path} target="_blank" rel="noreferrer">Open public page <ArrowUpRight size={16} /></a>
+        <a className={link + " text-sm"} href={pageUrl} target="_blank" rel="noreferrer">Open public page <ArrowUpRight size={16} /></a>
       </div>
       <fieldset disabled={pending || !writable} className="min-w-0 space-y-5">
         {field("title", "Meta title", { placeholder: title, limit: 150, guide: 60 })}
@@ -91,6 +91,10 @@ function PageEditor({ target, initial, writable, origin }: {
           <div className="mt-4 space-y-4">
             {field("ogTitle", "Social title", { placeholder: title, limit: 150 })}
             {field("ogDescription", "Social description", { placeholder: description, multiline: true, limit: 400 })}
+            {field("twitterTitle","Twitter card title")}
+            {field("twitterDescription","Twitter card description",{multiline:true})}
+            {field("twitterImage","Twitter card image")}
+            <label className="text-sm"><input type="checkbox" checked={fields.follow==="nofollow"} onChange={e=>set("follow",e.target.checked?"nofollow":"")}/> Ask crawlers not to follow links</label>
             {field("socialImage", "Social sharing image URL", { placeholder: target.image || "https://… or /images/…", limit: 2048 })}
             {field("imageAlt", "Image alt text", { placeholder: target.imageAlt || "Describe the image", limit: 250 })}
             <p className="text-xs text-slate-600">Applies to sharing images and the main featured image on WordPress pages.</p>
@@ -190,7 +194,7 @@ export default function SeoManager({ targets, settings, writable, origin, notice
   const metrics = [
     { label: "Public URLs", count: targets.length, icon: Globe2, tone: "bg-blue-50 text-blue-900" },
     { label: "Sitemap entries", count: eligible, icon: FileCheck2, tone: "bg-emerald-50 text-emerald-900" },
-    { label: "Saved SEO overrides", count: settings ? custom : "Unavailable", icon: FileText, tone: "bg-violet-50 text-violet-900" },
+    { label: "Saved SEO overrides", count: settings ? custom : "Unavailable", icon: FileText, tone: "bg-orange-50 text-orange-900" },
     { label: "Blog articles", count: targets.filter(target => target.kind === "blog").length, icon: BookOpen, tone: "bg-amber-50 text-amber-900" },
   ];
   const choices = targets.filter(target => tab === "page" ? target.kind === "page" || target.kind === "campus" : target.kind === tab);
@@ -199,7 +203,7 @@ export default function SeoManager({ targets, settings, writable, origin, notice
 
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 p-3 sm:p-6 lg:p-8">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-100 p-3 text-indigo-700"><Search size={24} /></span>
+      <div className="flex items-center gap-3"><span className="rounded-xl bg-orange-100 p-3 text-orange-700"><Search size={24} /></span>
         <div><h1 className="text-2xl font-extrabold tracking-tight">SEO Management</h1><p className="text-sm text-slate-600">Manage how SEEYAM appears in search and social shares.</p></div>
       </div>
       <a href="/sitemap.xml" target="_blank" rel="noreferrer" className={link + " text-sm"}>View sitemap <ArrowUpRight size={16} /></a>
@@ -212,7 +216,7 @@ export default function SeoManager({ targets, settings, writable, origin, notice
     </div>
     <nav aria-label="SEO sections" className="flex flex-wrap gap-2">
       {tabs.map(({ id, label }) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}
-        className={"min-h-10 rounded-lg px-3 text-sm font-semibold " + (tab === id ? "bg-indigo-700 text-white" : "border border-slate-200 bg-white hover:border-indigo-400")}>{label}</button>)}
+        className={"min-h-10 rounded-lg px-3 text-sm font-semibold " + (tab === id ? "bg-orange-700 text-white" : "border border-slate-200 bg-white hover:border-orange-400")}>{label}</button>)}
     </nav>
     {tab === "overview" ? <section className={panel + " space-y-4"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -221,12 +225,12 @@ export default function SeoManager({ targets, settings, writable, origin, notice
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[34rem] text-left text-sm">
-          <thead className="bg-slate-50 text-slate-700"><tr><th scope="col" className="p-3">Page and SEO title</th><th scope="col" className="p-3">Metadata</th><th scope="col" className="p-3">Index setting</th><th scope="col" className="p-3">Action</th></tr></thead>
+          <thead className="bg-slate-50 text-slate-700"><tr><th scope="col" className="p-3">Page and SEO title</th><th scope="col" className="p-3">Meta description</th><th scope="col" className="p-3">Keywords / canonical</th><th scope="col" className="p-3">Last saved</th><th scope="col" className="p-3">Index setting</th><th scope="col" className="p-3">Action</th></tr></thead>
           <tbody>{shown.map(target => {
             const fields = records.get(target.path)?.fields;
             return <tr key={target.path} className="border-b border-slate-100">
               <td className="p-3"><p className="font-semibold">{fields?.title || target.title}</p><p className="text-xs text-slate-600">{target.path}</p></td>
-              <td className="p-3">{fields ? "Custom" : "Default"}</td><td className="p-3">{fields?.indexing === "noindex" ? "Noindex" : "Index allowed"}</td>
+              <td className="p-3">{fields?.description || target.description || "—"}</td><td className="p-3">{fields?.focusKeywords || "—"}<small className="block">{fields?.canonical || target.path}</small></td><td className="p-3">{records.get(target.path)?.updatedAt?.slice(0,10) || "Site default"}</td><td className="p-3">{fields?.indexing === "noindex" ? "Noindex" : "Index allowed"}</td>
               <td className="p-3"><button type="button" className={link} aria-label={"Edit SEO for " + target.title}
                 onClick={() => { setPath(target.path); setTab(target.kind === "blog" || target.kind === "course" ? target.kind : "page"); }}>Edit <Code2 size={15} /></button></td>
             </tr>;

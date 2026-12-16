@@ -1,6 +1,6 @@
 export const aboutCopy = {
   title: "Empowering Skills. Transforming Careers.",
-  introduction: "SEEYAM Technologies is an IT training and career development institute in Thoraipakkam, Chennai. We help students, recent graduates and working professionals build industry-relevant skills through practical training, expert guidance and real-world projects.",
+  introduction: "SEEYAM is an IT training and career development institute in Thoraipakkam, Chennai. We help students, recent graduates and working professionals build industry-relevant skills through practical training, expert guidance and real-world projects.",
   mission: "Bridge the gap between classroom learning and what employers expect by pairing technical fundamentals with practical experience.",
   commitment: "We help learners build the skills and confidence to take the next step in technology, with feedback during training and guidance when they’re ready to apply for roles.",
   objectives: [

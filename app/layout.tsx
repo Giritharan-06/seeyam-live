@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SITE_ORIGIN } from "@/lib/site-url";
+import { seeyamLogo } from "@/lib/brand-assets";
 import "./globals.css";
 
 
@@ -20,10 +21,10 @@ const siteUrl = SITE_ORIGIN;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  icons: { icon: "/seeyam-lion.png" },
+  icons: { icon: seeyamLogo, apple: seeyamLogo },
   title: {
-    default: "Seeyam Technologies | Premier Data Analytics, Digital Marketing & Placement Institute",
-    template: "%s | Seeyam Technologies",
+    default: "SEEYAM | Premier Data Analytics, Digital Marketing & Placement Institute",
+    template: "%s | SEEYAM",
   },
   description:
     "Explore practical training in Data Analytics and Digital Marketing at SEEYAM in Thoraipakkam, Chennai, or learn online.",
@@ -33,31 +34,31 @@ export const metadata: Metadata = {
     "Power BI Tableau Certification",
     "Python for Data Science",
     "Business Intelligence Certification",
-    "Seeyam Technologies",
+    "SEEYAM",
     "100% Placement Guarantee Institute",
     "OMR Analytics Training Center",
     "Velachery Digital Marketing",
   ],
-  authors: [{ name: "Seeyam Technologies", url: siteUrl }],
-  creator: "Seeyam Technologies",
-  publisher: "Seeyam Technologies",
+  authors: [{ name: "SEEYAM", url: siteUrl }],
+  creator: "SEEYAM",
+  publisher: "SEEYAM",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
   openGraph: {
-    title: "Seeyam Technologies | Premier Data Analytics & Digital Marketing Institute",
+    title: "SEEYAM | Premier Data Analytics & Digital Marketing Institute",
     description:
       "Master high-demand tech skills: Data Analytics, Power BI, Digital Marketing, SEO & Performance Ads with dedicated placement drives.",
     url: siteUrl,
-    siteName: "Seeyam Technologies",
+    siteName: "SEEYAM",
     locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Seeyam Technologies | Data Analytics & Digital Marketing Institute",
+    title: "SEEYAM | Data Analytics & Digital Marketing Institute",
     description:
       "Learn Data Analytics, Power BI, Digital Marketing, SEO and paid ads with career support in Chennai and online.",
     creator: "@seeyamtech",

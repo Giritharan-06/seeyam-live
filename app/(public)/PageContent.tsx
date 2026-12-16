@@ -7,7 +7,7 @@ import Hero from "@/components/Hero";
 import HomeCourseCard from "@/components/HomeCourseCard";
 import SkillAssessment from "@/components/SkillAssessment";
 import ChennaiCourseLinks from "@/components/ChennaiCourseLinks";
-import StudentCareerScroll from "@/components/StudentCareerScroll";
+import MarketingPromo from "@/components/MarketingPromo";
 import OurStudentsPlacedAtPoster from "@/components/OurStudentsPlacedAtPoster";
 import HomeCommunitySections from "@/components/HomeCommunitySections";
 import { usePlatformData } from "@/components/PlatformDataContext";
@@ -43,7 +43,7 @@ export default function HomePage() {
     </section>,
     courses: <section id="courses" className="premiere-container scroll-mt-24 py-12 sm:py-16">
       <header className="mb-7 text-center">
-        <h2 className="premiere-section-title">Explore our analytics &amp; marketing programs</h2>
+        <h2 className="premiere-section-title">Explore Data Analytics and Digital Marketing courses in Chennai</h2>
         <p className="mt-2 text-sm text-slate-600">Compare the tools, projects and learning options.</p>
       </header>
       <div className="mb-5"><ChennaiCourseLinks /></div>
@@ -53,7 +53,7 @@ export default function HomePage() {
       {!courses.length && !loading && <p className="text-center text-slate-600">No programs are currently listed.</p>}
       <div className="mt-7 text-center"><Link href="/courses" className="premiere-secondary">View all {courses.length} programs <ArrowRight size={16}/></Link></div>
     </section>,
-    journeys: <><StudentCareerScroll variant="analytics"/><StudentCareerScroll variant="marketing"/><SkillAssessment /></>,
+    journeys: <><MarketingPromo/><SkillAssessment /></>,
     companies: <OurStudentsPlacedAtPoster/>,
     community: <nav aria-label="Explore SEEYAM" className={`premiere-container ${styles.shortcuts}`}>
       {shortcuts.map(({title,text,href,icon:Icon}) =>

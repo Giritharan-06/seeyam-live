@@ -70,9 +70,14 @@ export default function SkillAssessment() {
   }
 
   return (
-    <section id="skill-assessment" aria-labelledby="skill-assessment-title" className="premiere-container mb-12 scroll-mt-28 sm:mb-16">
-      <div className="overflow-hidden rounded-3xl border border-neutral-800 bg-[#141414] text-white shadow-xl shadow-black/10 md:grid md:grid-cols-[1fr_1.1fr]">
-        <div className="relative flex flex-col items-start justify-center p-6 sm:p-10 lg:p-14">
+    <section id="skill-assessment" aria-labelledby="skill-assessment-title" className="premiere-container mb-12 scroll-mt-28 pt-8 sm:mb-16 sm:pt-10 lg:pt-14">
+      <div className="relative isolate w-full overflow-hidden rounded-3xl border border-neutral-800 bg-[radial-gradient(ellipse_at_bottom_right,#62331d,#171414_74%)] text-white shadow-xl shadow-black/10 md:flex md:aspect-[3/1] md:min-h-[21rem]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[17rem] overflow-hidden md:inset-0 md:h-auto" aria-hidden="true">
+          <img src="/images/redesign/skill-assessment-laptop.webp" alt="" width={1920} height={640} loading="lazy"
+            className="h-full w-full object-cover object-right" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#241914] via-transparent to-transparent md:bg-gradient-to-r md:from-black/25" />
+        </div>
+        <div className="relative flex flex-col items-start justify-center p-6 pb-[17.5rem] sm:px-10 sm:pt-10 md:w-[57%] md:pb-10 lg:p-14">
           <h2 id="skill-assessment-title" className="text-[clamp(2rem,4vw,3.6rem)] font-black leading-[1.05] tracking-tight">
             Find your course.
             <span className="mt-1 block text-[#ff842f]">Make your move.</span>
@@ -89,11 +94,6 @@ export default function SkillAssessment() {
             {open ? "Hide assessment" : finished ? "View your results" : step > 0 ? "Continue assessment" : "Start free skill assessment"}
             <ArrowRight size={17} aria-hidden="true" />
           </button>
-        </div>
-        <div className="relative aspect-[4/3] overflow-hidden md:aspect-auto md:min-h-[21rem]">
-          <img src="/images/redesign/skill-assessment.webp" alt="" width={1280} height={853} loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover object-[72%_30%]" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#141414] to-transparent md:inset-y-0 md:left-0 md:right-auto md:h-full md:w-20 md:bg-gradient-to-r" />
         </div>
       </div>
 

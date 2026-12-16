@@ -54,7 +54,7 @@ export default function StickyWhatsApp() {
         target="_blank"
         rel="noopener noreferrer"
         className="group relative flex items-center gap-2.5 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-3.5 rounded-full shadow-2xl transition-all hover:scale-105 hover:shadow-emerald-500/40"
-        aria-label="Chat with Seeyam Technologies on WhatsApp"
+        aria-label="Chat with SEEYAM on WhatsApp"
       >
         <span className="relative flex h-2.5 w-2.5">
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>

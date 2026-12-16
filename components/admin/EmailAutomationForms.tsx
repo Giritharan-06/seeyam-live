@@ -14,7 +14,7 @@ export function EmailPreferences({ settings }: {settings:LeadEmailSettings}) {
     <p id="recipient-help" className="text-sm">Up to 10 addresses, separated by commas or new lines.</p>
     <label className="block"><input name="instant" type="checkbox" defaultChecked={settings.instant}/> Send instant alerts for new leads</label>
     <label className="block"><input name="digest" type="checkbox" defaultChecked={settings.digest}/> Send a daily digest for the previous day</label>
-    <p className="text-sm">The digest is scheduled once daily after midnight, Chennai time.</p>
+    <label className="block">Delivery time (Asia/Kolkata) <input name="time" type="time" defaultValue={settings.time} required className="rounded border p-2" /></label>
     <fieldset className="space-y-2"><legend className="font-semibold">Include in digest attachments</legend>
       {([["includeNames","Enquirer name"],["includeCourses","Requested course"],["includeSources","Lead source or campaign"]] as const).map(([key,label])=>
         <label key={key} className="block"><input type="checkbox" name={key} defaultChecked={settings[key]}/> {label}</label>)}

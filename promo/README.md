@@ -1,0 +1,1 @@
+Run `npm run promo:render` for the 1920 × 1080 H.264 homepage film. Run `npm run promo:poster` for the preview poster. Use `npm run promo:studio` to inspect individual frames. All seven scenes share the 1800-frame timeline at 30 fps.

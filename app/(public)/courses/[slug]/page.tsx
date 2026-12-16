@@ -1,3 +1,4 @@
+import { recordMissingPage } from "@/lib/technical-seo";
 import { courseArtworkUrl } from "@/lib/redesign-art";
 import PageStructuredData from "@/components/PageStructuredData";
 import { withPageSeo } from "@/lib/seo";
@@ -22,7 +23,6 @@ import {
   Phone,
   MessageSquare,
   HelpCircle,
-  GraduationCap,
   BookOpen,
   Briefcase,
   FileText,
@@ -71,18 +71,10 @@ export async function generateMetadata({
   const categories = await db.getCategories();
   const category = categories.find((c) => c.id === course.categoryId);
 
-  return withPageSeo(`/courses/${course.slug}`, { title: `${course.title} Training & Certification Course`, description: course.summary }, {
-    title: `${course.title} Training & Certification Course`,
-    description: `${course.summary} Join Seeyam Technologies for hands-on live projects, 100% placement assurance, and industry mentorship.`,
-    keywords: [
-      course.title,
-      `${course.title} training Chennai`,
-      `${course.title} course Bangalore`,
-      `${course.title} Hyderabad`,
-      `${category?.name || "IT"} certification`,
-      "100% placement guarantee",
-    ],
-  });
+  return withPageSeo(`/courses/${course.slug}`, {
+    title: `${course.title.split(" (")[0]} | Syllabus and Projects`,
+    description: course.summary || "Explore the SEEYAM syllabus, hands-on projects and training options in Chennai and live online.",
+  }, { keywords: [course.title, `${category?.name || "IT"} training Chennai`, `${category?.name || "IT"} syllabus`] });
 }
 
 export default async function CourseDetailPage({ params }: CourseDetailPageProps) {
@@ -90,6 +82,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
   const course = await db.getCourseBySlug(slug);
 
   if (!course) {
+    await recordMissingPage("/courses/"+slug);
     notFound();
   }
 
@@ -228,7 +221,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
 
             {/* Right: Action Card */}
             <div className="lg:col-span-4 bg-white text-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4" data-card-3d="analytics" data-card-density="regular">
-              <img src={course.image || courseArtworkUrl(course.slug) || "/images/card-photos/analytics-screen.jpg"} alt="" width={480} height={200} className="aspect-[12/5] w-full rounded-xl object-cover" />
+              <img src={course.image || courseArtworkUrl(course.slug) || "/images/card-photos/analytics-screen.jpg"} alt={course.imageAlt || ""} width={480} height={200} className="aspect-[12/5] w-full rounded-xl object-cover" />
 
               <ul className="space-y-2 text-xs text-slate-700">
                 <li className="flex items-center gap-2">
@@ -400,9 +393,7 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
           {/* Quick Counselor Card */}
           <div className="space-y-4 rounded-3xl border border-neutral-800 bg-neutral-950 p-6 text-white shadow-xl lg:sticky lg:top-24">
             <div className="flex items-center gap-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#422311] text-[#ffad72]">
-                <GraduationCap className="w-5 h-5" />
-              </div>
+              <img src="/images/redesign/course-mentor.webp" alt="" width={80} height={80} loading="lazy" className="size-20 shrink-0 rounded-xl bg-[#422311] object-contain" />
               <div>
                 <h2 className="font-extrabold text-base text-white">Speak with Course Mentor</h2>
                 <div className="mt-0.5 text-xs font-semibold text-[#ffad72]">
