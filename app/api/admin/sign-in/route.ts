@@ -31,9 +31,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "Invalid sign-in request." }, { status: 400 });
   }
 
-  const { success, message, throttled } = await loginAction(input);
+  const { success, message, throttled, statusCode = success ? 200 : 500 } = await loginAction(input);
   return NextResponse.json({ success, message }, {
-    status: throttled ? 429 : 200,
+    status: statusCode,
     headers: throttled ? { "Retry-After": "900" } : undefined,
   });
 }

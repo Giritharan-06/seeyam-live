@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { loginSchema, LoginInput } from "@/lib/validations/auth-schema";
-import { authenticateUser, createSession, destroySession, getSession, hasSecureAdminConfiguration, SessionUser } from "@/lib/auth";
+import { adminAuthConfiguration, authenticateUser, createSession, destroySession, getSession, hasSecureAdminConfiguration, SessionUser } from "@/lib/auth";
 import { allowedNetwork, allowedRequest, recordSecurityEvent } from "@/lib/security-events";
 
 export interface AuthResponse {
@@ -10,38 +10,40 @@ export interface AuthResponse {
   message?: string;
   user?: SessionUser;
   throttled?: boolean;
+  statusCode?: number;
 }
 
 export async function loginAction(input: LoginInput): Promise<AuthResponse> {
   try {
-    if (!hasSecureAdminConfiguration) {
-      console.error("Staff sign-in configuration incomplete", {
-        adminPassword: (process.env.ADMIN_PASSWORD?.length ?? 0) >= 12 ? "valid length" : "missing or too short",
-        sessionSecret: (process.env.SESSION_SECRET?.length ?? 0) >= 32 ? "valid length" : "missing or too short",
-      });
-      return {
-        success: false,
-        message: "Staff sign-in is unavailable. Ask your site administrator to check the deployment's sign-in settings.",
-      };
-    }
-
     const validated = loginSchema.safeParse(input);
     if (!validated.success) {
       return {
         success: false,
+        statusCode: 400,
         message: validated.error.issues[0]?.message || "Invalid input data",
+      };
+    }
+
+    if (!hasSecureAdminConfiguration) {
+      // Emit only configuration health booleans; never log credential values.
+      console.error("Staff sign-in configuration incomplete", adminAuthConfiguration);
+      return {
+        success: false,
+        statusCode: 503,
+        message: "Staff sign-in is unavailable. Ask your site administrator to check the deployment's sign-in settings.",
       };
     }
 
     const { email, password, rememberMe } = validated.data;
     if (!await allowedNetwork("login-network", 100) || !await allowedRequest("login-account", email.toLowerCase(), 30)) {
-      return { success: false, throttled: true, message: "Too many sign-in attempts. Try again in 15 minutes." };
+      return { success: false, throttled: true, statusCode: 429, message: "Too many sign-in attempts. Try again in 15 minutes." };
     }
     const user = await authenticateUser(email, password);
 
     if (!user) {
       return {
         success: false,
+        statusCode: 401,
         message: "Invalid email or password. Please check your credentials.",
       };
     }
@@ -51,6 +53,7 @@ export async function loginAction(input: LoginInput): Promise<AuthResponse> {
 
     return {
       success: true,
+      statusCode: 200,
       message: `Welcome back, ${user.name}!`,
       user,
     };
@@ -58,6 +61,7 @@ export async function loginAction(input: LoginInput): Promise<AuthResponse> {
     console.error("[security] sign-in failed to complete");
     return {
       success: false,
+      statusCode: 500,
       message: "An unexpected error occurred during authentication. Please try again.",
     };
   }

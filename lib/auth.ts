@@ -33,9 +33,22 @@ export function portalRole(user: SessionUser): PortalRole {
   if (marketing) return user.id === OWNER_ID ? "SUPER_ADMIN" : "MARKETING_ADMIN";
   return "CLIENT_ADMIN";
 }
+const passwordHashFormatValid = configuredHash ? validHash.test(configuredHash) : null;
+const fallbackPasswordLengthValid = adminPassword.length >= 12;
+export const adminAuthConfiguration = Object.freeze({
+  portal: marketing ? "marketing" : process.env.SEEYAM_PORTAL === "admin" ? "admin" : "unconfigured",
+  portalAllowed: process.env.SEEYAM_PORTAL === "admin" || process.env.SEEYAM_PORTAL === "marketing",
+  sessionSecretLengthValid: SESSION_SECRET.length >= 32,
+  passwordHashConfigured: Boolean(configuredHash),
+  passwordHashFormatValid,
+  fallbackPasswordLengthValid,
+  adminEmailConfigured: !marketing || Boolean(adminEmail?.trim()),
+});
 export const hasSecureAdminConfiguration = Boolean(
-  process.env.SEEYAM_PORTAL !== "public" && SESSION_SECRET.length >= 32 &&
-  (configuredHash ? validHash.test(configuredHash) : adminPassword.length >= 12) && (!marketing || adminEmail?.trim())
+  adminAuthConfiguration.portalAllowed &&
+  adminAuthConfiguration.sessionSecretLengthValid &&
+  (configuredHash ? passwordHashFormatValid : fallbackPasswordLengthValid) &&
+  adminAuthConfiguration.adminEmailConfigured
 );
 
 // Environment-managed staff accounts.
