@@ -79,14 +79,24 @@ export default function LeadModal({
 
   const home = cms?.find(item=>item.kind==="home")?.values;
   const title = brochure ? "Download the course syllabus" : demo ? home?.demoTitle || "Book a free demo" : "Talk to a course advisor";
+  const showDemoPhoto = demo && !serverSuccess;
   return (
     <dialog
       ref={dialog}
       aria-labelledby="lead-modal-title"
       aria-describedby="lead-modal-description"
       onCancel={event => { event.preventDefault(); if (!isSubmitting) onClose(); }}
-      className={`public-enquiry-prompt ${styles.dialog}`}
+      className={`public-enquiry-prompt ${styles.dialog} ${showDemoPhoto ? styles.demo : ""}`}
     >
+      <div className={showDemoPhoto ? styles.demoLayout : undefined}>
+      {showDemoPhoto && (
+        <div className={styles.demoPhoto}>
+          <span>SEEYAM</span>
+          <p>Build skills for<br />your <strong>IT career.</strong></p>
+          <blockquote className={styles.demoQuote}>“Learn by doing. Build with confidence.”</blockquote>
+        </div>
+      )}
+      <div className={styles.panel}>
       <header className={styles.header}>
         <span className={styles.badge}><CalendarCheck size={22} aria-hidden="true" /></span>
         <h2 id="lead-modal-title">{title}</h2>
@@ -97,15 +107,7 @@ export default function LeadModal({
           <X size={19} aria-hidden="true" />
         </button>
       </header>
-      <div className={`${styles.content} ${demo && !serverSuccess ? styles.withAside : ""}`}>
-        {demo && !serverSuccess && <aside className={styles.aside} aria-label="What you can discuss in your demo">
-          <h3>Plan your next step</h3>
-          <ul>
-            {["Which course fits your goals", "Classroom or live online options", "Upcoming batch schedules"].map(item => (
-              <li key={item}><CheckCircle size={16} aria-hidden="true" /><span>{item}</span></li>
-            ))}
-          </ul>
-        </aside>}
+      <div className={styles.content}>
         {serverSuccess ? (
           <div className="space-y-4" role="status">
             <CheckCircle size={28} className="text-[#a63d00]" aria-hidden="true" />
@@ -190,6 +192,8 @@ export default function LeadModal({
             </div>
           </form>
         )}
+      </div>
+      </div>
       </div>
     </dialog>
   );

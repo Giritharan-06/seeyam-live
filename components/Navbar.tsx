@@ -141,7 +141,7 @@ export default function Navbar({ onOpenLeadModal }: NavbarProps) {
         <div className="flex w-full items-center justify-between gap-2 px-2.5 sm:px-5 lg:px-6">
           {/* Brand Logo */}
           <Link href="/" className="group inline-flex min-w-0">
-            <Logo size="md" className="premiere-nav-brand" />
+            <Logo size="md" headerMark className="premiere-nav-brand" />
           </Link>
 
           {/* Desktop Navigation Links */}

@@ -23,7 +23,15 @@
 .close:hover { background: #f9d9c5; }
 .dialog :is(button, input, select, a, summary):focus-visible { outline: 2px solid #a63d00; outline-offset: 2px; }
 .content { display: grid; gap: 1.25rem; padding: clamp(.95rem, 3.6vw, 1.65rem); }
-.aside { display: none; }
+.panel { min-width: 0; }
+.demoPhoto { display: none; }
+.demo .header { background: white; border: 0; text-align: center; padding: 1.5rem 3.75rem .35rem; }
+.demo .header p { margin-inline: auto; }
+.demo .badge { display: none; }
+.demo .content { padding: 1rem clamp(1rem, 3vw, 1.75rem) 1.4rem; }
+.demo .form { gap: .7rem; }
+.demo .submit { background: linear-gradient(105deg, #a63d00, #c55715); }
+.demo .submit:hover:enabled { background: #853109; }
 .form { display: grid; min-width: 0; gap: .9rem; }
 .form > div { min-width: 0; }
 .full { min-width: 0; grid-column: 1 / -1; }
@@ -42,10 +50,25 @@
   .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 720px) {
-  .withAside { grid-template-columns: 11rem minmax(0, 1fr); align-items: start; }
-  .aside { display: block; padding: .85rem; border: 1px solid #eddbcf; border-radius: .85rem; background: #fff6ef; }
-  .aside h3 { font-size: .95rem; font-weight: 800; }
-  .aside ul { display: grid; gap: .7rem; margin-top: .8rem; }
-  .aside li { display: flex; align-items: flex-start; gap: .45rem; color: #604635; font-size: .8rem; line-height: 1.4; }
-  .aside svg { flex: none; margin-top: .08rem; color: #a74315; }
+  .demo { width: min(calc(100% - 2rem), 58rem); background: white; }
+  .demoLayout { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+  .demoPhoto {
+    display: block;
+    min-width: 0;
+    padding: clamp(1.25rem, 3vw, 2.4rem);
+    color: white;
+    background: linear-gradient(#10192dd9, transparent 48%), #10192d url("/images/redesign/demo-robot-mentor.webp") center 60% / cover no-repeat;
+  }
+  .demoPhoto span { font-size: .8rem; font-weight: 850; letter-spacing: .16em; }
+  .demoPhoto p { margin-top: .65rem; font-size: clamp(1.65rem, 3vw, 2.75rem); font-weight: 850; line-height: 1.05; letter-spacing: -.045em; }
+  .demoPhoto strong { color: #ffad70; }
+  .demoQuote {
+    max-width: 22ch;
+    margin: 1rem 0 0;
+    padding-left: .75rem;
+    border-left: 2px solid #ffad70;
+    color: #fff4e9;
+    font-size: clamp(.85rem, 1.4vw, 1rem);
+    line-height: 1.45;
+  }
 }

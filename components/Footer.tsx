@@ -90,7 +90,7 @@ export default function Footer({ onOpenLeadModal }: FooterProps) {
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="group inline-flex">
-              <Logo lightText />
+              <Logo lightText mobileTagline />
             </Link>
 
             <p className="text-xs text-neutral-400 leading-relaxed max-w-sm">

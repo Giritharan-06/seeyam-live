@@ -345,6 +345,7 @@
 
 .seeyam-public .premiere-nav-brand { min-width: 0; }
 .seeyam-public .premiere-nav-brand .seeyam-mark { width: 2.8rem; height: 2.8rem; }
+.seeyam-public .premiere-nav-brand .seeyam-header-mark .seeyam-mark { width: 100%; height: 100%; }
 .seeyam-public .premiere-nav-brand .seeyam-wordmark { font-size: 1.08rem; line-height: 1; }
 .seeyam-public .premiere-nav-brand .seeyam-tagline {
   display: block;

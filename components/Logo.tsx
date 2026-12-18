@@ -9,6 +9,8 @@ interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   showText?: boolean;
   lightText?: boolean;
+  headerMark?: boolean;
+  mobileTagline?: boolean;
 }
 
 export default function Logo({
@@ -16,6 +18,8 @@ export default function Logo({
   size = "md",
   showText = true,
   lightText = false,
+  headerMark = false,
+  mobileTagline = false,
 }: LogoProps) {
   const { siteSettings } = usePlatformData();
 
@@ -31,7 +35,9 @@ export default function Logo({
 
   return (
     <div className={`inline-flex items-center gap-2 ${className}`}>
-      <BrandMark className={`seeyam-mark ${sizeDimensions[size]} motion-safe:transition-transform motion-safe:group-hover:scale-105`} alt={showText ? "" : brand1} />
+      <span className={headerMark ? "seeyam-header-mark grid size-12 shrink-0 place-items-center rounded-full bg-white p-1 sm:size-16" : "contents"}>
+        <BrandMark className={`seeyam-mark ${headerMark ? "size-full" : sizeDimensions[size]} motion-safe:transition-transform motion-safe:group-hover:scale-105`} alt={showText ? "" : brand1} />
+      </span>
 
       {showText && (
         <div className="leading-tight">
@@ -45,7 +51,7 @@ export default function Logo({
             </span>
           </div>
           <div
-            className={`seeyam-tagline hidden sm:block text-[8px] sm:text-[9.5px] font-bold tracking-wider uppercase ${
+            className={`seeyam-tagline ${mobileTagline ? "block" : "hidden sm:block"} text-[8px] sm:text-[9.5px] font-bold tracking-wider uppercase ${
               lightText ? "text-slate-400" : "text-slate-500"
             }`}
           >
