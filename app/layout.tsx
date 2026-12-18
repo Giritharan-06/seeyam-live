@@ -21,7 +21,14 @@ const siteUrl = SITE_ORIGIN;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  icons: { icon: seeyamLogo, apple: seeyamLogo },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: seeyamLogo,
+  },
   title: {
     default: "SEEYAM | Premier Data Analytics, Digital Marketing & Placement Institute",
     template: "%s | SEEYAM",
