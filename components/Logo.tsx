@@ -35,7 +35,7 @@ export default function Logo({
 
   return (
     <div className={`inline-flex items-center gap-2 ${className}`}>
-      <span className={headerMark ? "seeyam-header-mark grid size-12 shrink-0 place-items-center rounded-full bg-white p-1 sm:size-16" : "contents"}>
+      <span className={headerMark ? "seeyam-header-mark grid size-12 shrink-0 place-items-center p-1 sm:size-16" : "contents"}>
         <BrandMark className={`seeyam-mark ${headerMark ? "size-full" : sizeDimensions[size]} motion-safe:transition-transform motion-safe:group-hover:scale-105`} alt={showText ? "" : brand1} />
       </span>
 
