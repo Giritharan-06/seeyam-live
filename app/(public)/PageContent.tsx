@@ -9,7 +9,6 @@ import SkillAssessment from "@/components/SkillAssessment";
 import ChennaiCourseLinks from "@/components/ChennaiCourseLinks";
 import MarketingPromo from "@/components/MarketingPromo";
 import OurStudentsPlacedAtPoster from "@/components/OurStudentsPlacedAtPoster";
-import HomeCommunitySections from "@/components/HomeCommunitySections";
 import { usePlatformData } from "@/components/PlatformDataContext";
 import { useLeadModal } from "@/components/LeadModalContext";
 import { lines, sections } from "@/lib/cms/fields";
@@ -65,7 +64,6 @@ export default function HomePage() {
           <span className={styles.shortcutCopy}><strong>{title}</strong><span>{text}</span></span>
         </Link>)}
     </nav>,
-    stories: <HomeCommunitySections/>,
     campuses: <section id="campuses" aria-labelledby="home-campus-heading" className="premiere-container scroll-mt-28 pb-12">
       <div className={styles.campus}>
         <div className={styles.campusIntro}>
@@ -89,7 +87,7 @@ export default function HomePage() {
       </div>
     </section>,
   };
-  const enabled = [...new Set((home ? lines(home.sections) : sections).flatMap(key => key === "community" ? ["community", "stories"] : [key]))];
+  const enabled = [...new Set(home ? lines(home.sections) : sections)].filter(key => key !== "stories");
   const order = [...openingSections.filter(key => enabled.includes(key)), ...enabled.filter(key => !openingSections.includes(key))];
   return <>{order.map(key => <Fragment key={key}>{blocks[key]}</Fragment>)}</>;
 }
