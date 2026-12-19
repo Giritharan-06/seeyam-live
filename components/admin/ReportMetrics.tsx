@@ -1,10 +1,11 @@
 import Link from "next/link";
+import ReportCourseSelect from "./ReportCourseSelect";
 
 type CountRow = { label: string; count: number };
 
-export default function ReportMetrics({ statuses, sources, month, campaigns, query, courses, staff }: {
+export default function ReportMetrics({ statuses, sources, month, campaigns, query, staff }: {
   staff:{id:string;name:string}[];
-  query:URLSearchParams; courses:{id:string;title:string}[];
+  query:URLSearchParams;
   month:string; campaigns:{campaign:string;status:string;count:number}[];
   statuses: CountRow[];
   sources: CountRow[];
@@ -18,7 +19,7 @@ export default function ReportMetrics({ statuses, sources, month, campaigns, que
       <header className="admin-feature admin-page-heading rounded-3xl border p-6 sm:p-8">
         <h1 className="font-extrabold">Monthly lead report</h1><form className="report-filters mt-4 flex flex-wrap items-center gap-3"><label>Report month <input type="month" name="month" defaultValue={month} required/></label><label>From <input name="from" type="date" defaultValue={query.get("from") || ""}/></label>
           <label>To <input name="to" type="date" defaultValue={query.get("to") || ""}/></label>
-          <label>Course <select name="course" defaultValue={query.get("course") || ""}><option value="">All</option>{courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
+          <label>Course <ReportCourseSelect selected={query.get("course") || ""} /></label>
           <label>Status <select name="status" defaultValue={query.get("status") || ""}><option value="">All</option>{["NEW","CONTACTED","COUNSELING","ENROLLED","DROPPED"].map(status=><option key={status}>{status}</option>)}</select></label>
           <label>Assigned staff <select name="assignee" defaultValue={query.get("assignee") || ""}><option value="">All</option>{staff.map(user=><option key={user.id} value={user.id}>{user.name}</option>)}</select></label>
           <label>Source <input className="rounded border px-2" name="source" defaultValue={query.get("source") || ""}/></label>

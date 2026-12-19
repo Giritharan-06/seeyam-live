@@ -20,17 +20,18 @@ export default async function Operations({params,searchParams}:{params:Promise<{
    const query=new URLSearchParams(await searchParams);
    const {month}=leadMonth(query.get("month") || undefined);
    const filters=leadReportFilter(query);
-   const assignee=await reportAssignee(query);
-   const {ids}=await leadAccess("view");
+   const [assignee, {ids}, staff] = await Promise.all([
+     reportAssignee(query),
+     leadAccess("view"),
+     prisma.user.findMany({where:{role:"COUNSELOR"},select:{id:true,name:true},orderBy:{name:"asc"}}),
+   ]);
    const id=ids && {in:ids};
    const [statuses, sources, campaigns] = await Promise.all([
      prisma.lead.groupBy({ where:{...filters,id,AND:assignee}, by: ["status"], _count: { _all: true }, orderBy: { status: "asc" } }),
      prisma.lead.groupBy({ where:{...filters,id,AND:assignee}, by: ["source"], _count: { _all: true }, orderBy: { _count: { source: "desc" } } }),
      prisma.lead.groupBy({where:{...filters,id,AND:[assignee,{source:{contains:" · Campaign: "}}]},by:["source","status"],_count:{_all:true}}),
    ]);
-   const courses=await prisma.course.findMany({select:{id:true,title:true},orderBy:{title:"asc"}});
-   const staff=await prisma.user.findMany({where:{role:"COUNSELOR"},select:{id:true,name:true},orderBy:{name:"asc"}});
-   return <ReportMetrics staff={staff} month={month} query={query} courses={courses} campaigns={campaigns.map(r=>({campaign:r.source!.split(" · Campaign: ").slice(1).join(" · Campaign: "),status:r.status,count:r._count._all}))}
+   return <ReportMetrics staff={staff} month={month} query={query} campaigns={campaigns.map(r=>({campaign:r.source!.split(" · Campaign: ").slice(1).join(" · Campaign: "),status:r.status,count:r._count._all}))}
      statuses={statuses.map(({ status, _count }) => ({ label: status, count: _count._all }))}
      sources={sources.map(({ source, _count }) => ({ label: source?.trim() || "Unspecified", count: _count._all }))}
    />;

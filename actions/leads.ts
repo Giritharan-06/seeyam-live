@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { cleanLandingPath, cleanReferrer, cleanUtm } from "@/lib/campaign-attribution";
 import { randomUUID } from "node:crypto";
-import { after } from "next/server";
+import { headers } from "next/headers";
+import { after, userAgentFromString } from "next/server";
 import { deliverLeadMail } from "@/lib/lead-email";
 import { getSession, hasSecureAdminConfiguration } from "@/lib/auth";
 import { csvCell } from "@/lib/lead-spreadsheet";
@@ -61,6 +62,14 @@ export async function submitPublicLead(
     const reason = validated.data.reason || "ENQUIRY";
     const course = await db.getCourseById(validated.data.courseId);
     const brochureUrl = course?.brochureUrl || "/resources/brochures/seeyam-syllabus.pdf";
+    const userAgent = (await headers()).get("user-agent");
+    const parsedAgent = userAgent ? userAgentFromString(userAgent) : undefined;
+    const deviceType = parsedAgent?.device.type;
+    const device = deviceType === "mobile" || deviceType === "tablet"
+      ? deviceType
+      : parsedAgent && !deviceType && !parsedAgent.isBot && parsedAgent.browser.name
+        ? "desktop"
+        : "unknown";
 
     let noteText = "Online inquiry submitted for course with branch preference.";
     let successMessage = "Thank you! The SEEYAM team will contact you about your enquiry.";
@@ -86,7 +95,7 @@ export async function submitPublicLead(
       initialNote: noteText,
       reason,
       emailAlert:true,
-      metadata: JSON.parse(JSON.stringify({city:validated.data.city,district:validated.data.district,state:validated.data.state,landingPage:cleanLandingPath(validated.data.landingPage),utm:cleanUtm(validated.data.utm),referrer:cleanReferrer(validated.data.referrer),coordinates:validated.data.coordinates})),
+      metadata: JSON.parse(JSON.stringify({city:validated.data.city,district:validated.data.district,state:validated.data.state,landingPage:cleanLandingPath(validated.data.landingPage),utm:cleanUtm(validated.data.utm),referrer:cleanReferrer(validated.data.referrer),coordinates:validated.data.coordinates,device})),
     });
     if ("mailJobId" in saved && typeof saved.mailJobId === "string") {
       const id = saved.mailJobId;
@@ -275,13 +284,16 @@ export async function getLeads(filters: LeadFilterInput = {}) {
     const validated = leadFilterSchema.safeParse(filters);
     const params = validated.success ? validated.data : {};
     const result = await db.getLeads(params, (await leadAccess("view")).ids);
+    if (result.leads.length === 0) return result;
     const keys = result.leads.flatMap(lead=>["leadOwner:"+lead.id,"leadFollowUp:"+lead.id,"leadContext:"+lead.id]);
     const settings = new Map((await prisma.siteSetting.findMany({where:{key:{in:keys}}})).map(row=>[row.key,row.value]));
     const assigneeIds = result.leads.flatMap(lead=>{
       const owner = settings.get("leadOwner:"+lead.id);
       return typeof owner==="string"?[owner]:[];
     });
-    const staff = await prisma.user.findMany({where:{id:{in:assigneeIds}},select:{id:true,name:true}});
+    const staff = assigneeIds.length > 0
+      ? await prisma.user.findMany({where:{id:{in:assigneeIds}},select:{id:true,name:true}})
+      : [];
     return {...result,leads:result.leads.map(lead=>{
       const context=settings.get("leadContext:"+lead.id) as {city?:string;state?:string} | null;
       const followUp=settings.get("leadFollowUp:"+lead.id);

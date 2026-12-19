@@ -16,7 +16,7 @@ export async function getLeadWorkflow(id: string) {
   const staff = assignment ? await prisma.user.findMany({
     where:{role:"COUNSELOR",active:true}, select:{id:true,name:true}, orderBy:{name:"asc"},
   }) : null;
-  return {canDelete,context:context?.value as {city?:string;district?:string;state?:string;landingPage?:string;referrer?:string;utm?:Record<string,string>;coordinates?:{latitude:number;longitude:number}} | null | undefined,owner:typeof owner?.value==="string"?owner.value:"", date:typeof reminder?.value==="string"?reminder.value:"",staff};
+  return {canDelete,context:context?.value as {city?:string;district?:string;state?:string;landingPage?:string;referrer?:string;device?:"mobile"|"tablet"|"desktop"|"unknown";utm?:Record<string,string>;coordinates?:{latitude:number;longitude:number}} | null | undefined,owner:typeof owner?.value==="string"?owner.value:"", date:typeof reminder?.value==="string"?reminder.value:"",staff};
 }
 
 export async function assignLead(id: string, assignee: string) {

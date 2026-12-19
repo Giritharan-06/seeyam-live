@@ -16,7 +16,7 @@ export default function LeadWorkflow({ id, onSaved, onRemoved }: { id: string; o
   }, [id]);
   return <section className="space-y-4 rounded-xl border p-4">
     {details?.context && <dl className="grid grid-cols-2 gap-2 text-sm">
-      {Object.entries({City:details.context.city,District:details.context.district,State:details.context.state,"Landing page":details.context.landingPage, Referrer:details.context.referrer,...details.context.utm, "Shared location":details.context.coordinates && [details.context.coordinates.latitude,details.context.coordinates.longitude].join(", ")}).map(([label,value])=>value && <div key={label}><dt className="font-semibold">{label}</dt><dd>{value}</dd></div>)}
+      {Object.entries({City:details.context.city,District:details.context.district,State:details.context.state,"Landing page":details.context.landingPage, Referrer:details.context.referrer, Device:details.context.device,...details.context.utm, "Shared location":details.context.coordinates && [details.context.coordinates.latitude,details.context.coordinates.longitude].join(", ")}).map(([label,value])=>value && <div key={label}><dt className="font-semibold">{label}</dt><dd className="break-words">{value}</dd></div>)}
     </dl>}
     {details?.staff && <form action={form => startTransition(async () => {
       const result = await assignLead(id, String(form.get("owner") || ""));
