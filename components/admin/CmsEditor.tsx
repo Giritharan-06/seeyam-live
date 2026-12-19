@@ -1,4 +1,5 @@
 "use client";
+import ActionFeedback from '@/components/admin/ActionFeedback';
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -336,9 +337,7 @@ export default function CmsEditor({ data }: { data: EditorData }) {
                 );
               })}
             </fieldset>
-            <p role="status" aria-atomic="true">
-              {message}
-            </p>
+            <ActionFeedback message={message} pending={busy} />
             <div className="flex flex-wrap items-center gap-3">
               <button disabled={busy} className={button}>
                 Save draft

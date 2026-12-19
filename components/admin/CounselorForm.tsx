@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { saveCounselor } from "@/actions/counselors";
+import ActionFeedback from "./ActionFeedback";
 
 type Account = { id: string; name: string; email: string; active: boolean };
 const input = "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2";
@@ -16,6 +17,6 @@ export default function CounselorForm({ account, enabled }: { account?: Account;
       {account && <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={account.active} />Allow sign-in</label>}
       <button className="w-fit self-end rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50">{pending ? "Saving…" : account ? "Save changes" : "Create counselor"}</button>
     </fieldset>
-    <p role="status" className="text-sm">{message}</p>
+    <ActionFeedback message={message} pending={pending} error={message !== "Counselor account saved."} />
   </form>;
 }

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { saveLeadPreferences, testLeadEmail, retryLeadEmail } from "@/actions/lead-preferences";
 import type { LeadEmailSettings } from "@/lib/lead-email-settings";
+import ActionFeedback from "./ActionFeedback";
 
 export function EmailPreferences({ settings }: {settings:LeadEmailSettings}) {
   const [message, action, saving] = useActionState(saveLeadPreferences,"");
@@ -20,7 +21,7 @@ export function EmailPreferences({ settings }: {settings:LeadEmailSettings}) {
         <label key={key} className="block"><input type="checkbox" name={key} defaultChecked={settings[key]}/> {label}</label>)}
     </fieldset>
     <button disabled={saving} className="admin-action rounded-lg px-4 py-2">{saving ? "Saving…" : "Save email preferences"}</button>
-    <p role="status">{message}</p>
+    <ActionFeedback message={message} pending={saving} error={message !== "Email preferences saved."} />
   </form>;
 }
 

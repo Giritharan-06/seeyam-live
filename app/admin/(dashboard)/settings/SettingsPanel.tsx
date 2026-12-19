@@ -1,5 +1,6 @@
 "use client";
 
+import ActionFeedback from '@/components/admin/ActionFeedback';
 import { useEffect, useState, type FormEvent } from "react";
 import { Download, Video } from "lucide-react";
 import { NotificationPreferences } from "@/components/admin/AdminTopbar";
@@ -56,7 +57,7 @@ export default function PlatformSettingsPage({digest, overview, cmsAboutVideo}:{
       {overview}
       {digest}
       {process.env.SEEYAM_PORTAL !== "marketing" && <NotificationPreferences />}
-      <p role="status" className="text-sm text-blue-900">{message}</p>
+      <ActionFeedback message={message} pending={busy} />
       {cmsAboutVideo !== undefined ? <section className="space-y-2 rounded-xl border bg-white p-5">
         <h2 className="text-xl font-bold">About video</h2>
         <p className="text-sm text-stone-700">{cmsAboutVideo ? "Visible on the About page." : "Hidden on the About page."} Edit the video or its visibility in the About CMS document and publish your changes.</p>

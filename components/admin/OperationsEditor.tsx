@@ -1,5 +1,6 @@
 "use client";
 
+import ActionFeedback from '@/components/admin/ActionFeedback';
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ export default function OperationsEditor({area,rows,options,canEdit}:{area:Area;
  const config=areas[area], fields=getFields(area), shortcut=related[area];
  const [search,setSearch]=useState(""),[editing,setEditing]=useState<string|null>(null);
  const [values,setValues]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ const [saveError,setSaveError]=useState(false);
  const label=(key:string,value:string|null,source?:string)=>source?options[source]?.find(o=>o.id===value)?.label??value??"—":key==="amount"?new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(Number(value)):value||"—";
  const visible=rows.filter(row=>fields.some(field=>label(field.key,row[field.key],field.source).toLowerCase().includes(search.trim().toLowerCase())));
  function open(row?:RecordRow){
@@ -25,8 +27,8 @@ export default function OperationsEditor({area,rows,options,canEdit}:{area:Area;
  }
  async function run(task:()=>Promise<{ok:boolean;message:string}>,close=false){
   setBusy(true);setMessage("");
-  try {const result=await task();setMessage(result.message);if(result.ok){if(close)setEditing(null);router.refresh();}}
-  catch{setMessage("The request failed. Please retry.");}finally{setBusy(false);}
+  try {const result=await task();setSaveError(!result.ok);setMessage(result.message);if(result.ok){if(close)setEditing(null);router.refresh();}}
+  catch{setSaveError(true);setMessage("The request failed. Please retry.");}finally{setBusy(false);}
  }
  const importing=area==="students"&&editing==="new"&&Boolean(values.lead_id);
  return <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-8">
@@ -37,7 +39,7 @@ export default function OperationsEditor({area,rows,options,canEdit}:{area:Area;
     <div className="flex flex-wrap gap-2">{shortcut&&<Link className={secondary} href={"/admin/operations/"+shortcut[0]}>{shortcut[1]}</Link>}{canEdit&&<button className={primary} disabled={busy} onClick={()=>open()}><Plus size={16}/>New {config.singular}</button>}</div>
    </div>
   </header>
-  {message&&<p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">{message}</p>}
+  <ActionFeedback message={message} pending={busy} error={saveError} />
   {editing&&<form className="rounded-2xl border bg-white p-5" onSubmit={e=>{e.preventDefault();void run(()=>updateOperation(area,editing==="new"?null:editing,values),true);}}>
    <h2 className="mb-4 text-lg font-bold">{editing==="new"?"New ":"Edit "}{config.singular}</h2>
    <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">{fields.filter(f=> !(f.key==="lead_id"&&editing!=="new")&&!(importing&&["name","email","phone"].includes(f.key))).map(f=>{

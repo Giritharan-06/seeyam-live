@@ -6,6 +6,8 @@ import { ArrowUpRight, BookOpen, Code2, FileCheck2, FileText, Globe2, ListFilter
 import { savePageSeo, saveRobotsSeo } from "@/actions/seo";
 import { defaultRobots, emptySeo, isSitemapEligible, privateCrawlPaths, seoFields, type SeoFields, type SeoTarget } from "@/lib/seo-fields";
 import type { SeoSettings } from "@/lib/seo-store";
+import { absoluteSiteUrl } from "@/lib/site-url";
+import ActionFeedback from "./ActionFeedback";
 
 const panel = "min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6";
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800";
@@ -16,7 +18,7 @@ type Result = { success?: boolean; message: string };
 
 function Status({ result }: { result: Result | null }) {
   if (!result) return null;
-  return <p role={result.success ? "status" : "alert"} className={result.success ? "text-sm text-emerald-800" : "text-sm text-red-700"}>{result.message}</p>;
+  return <ActionFeedback message={result.message} error={!result.success} />;
 }
 
 function PageEditor({ target, initial, writable, origin }: {
@@ -172,8 +174,8 @@ function CrawlTools({ initial, writable }: { initial: typeof defaultRobots; writ
     <section className={panel + " space-y-3"}>
       <h2 className="text-lg font-bold">Published files</h2>
       <p className="text-sm text-slate-600">The sitemap uses current public URLs and updates when SEO settings change.</p>
-      <a href="/sitemap.xml" className={link + " flex text-sm"} target="_blank" rel="noreferrer">Open sitemap.xml <ArrowUpRight size={16} /></a>
-      <a href="/robots.txt" className={link + " flex text-sm"} target="_blank" rel="noreferrer">Open robots.txt <ArrowUpRight size={16} /></a>
+      <a href={absoluteSiteUrl("/sitemap.xml")} className={link + " flex text-sm"} target="_blank" rel="noreferrer">Open sitemap.xml <ArrowUpRight size={16} /></a>
+      <a href={absoluteSiteUrl("/robots.txt")} className={link + " flex text-sm"} target="_blank" rel="noreferrer">Open robots.txt <ArrowUpRight size={16} /></a>
       <p className="text-xs text-slate-600">Protected crawl paths {privateCrawlPaths.join(", ")}</p>
     </section>
   </div>;
@@ -206,7 +208,7 @@ export default function SeoManager({ targets, settings, writable, origin, notice
       <div className="flex items-center gap-3"><span className="rounded-xl bg-orange-100 p-3 text-orange-700"><Search size={24} /></span>
         <div><h1 className="text-2xl font-extrabold tracking-tight">SEO Management</h1><p className="text-sm text-slate-600">Manage how SEEYAM appears in search and social shares.</p></div>
       </div>
-      <a href="/sitemap.xml" target="_blank" rel="noreferrer" className={link + " text-sm"}>View sitemap <ArrowUpRight size={16} /></a>
+      <a href={absoluteSiteUrl("/sitemap.xml")} target="_blank" rel="noreferrer" className={link + " text-sm"}>View sitemap <ArrowUpRight size={16} /></a>
     </div>
     {notice && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">{notice}</p>}
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

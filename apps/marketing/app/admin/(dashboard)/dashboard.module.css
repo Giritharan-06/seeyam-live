@@ -31,6 +31,20 @@
   box-shadow: 0 5px 16px hsl(222 29% 18% / 0.071);
 }
 .sidebar { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 1.3rem .95rem; border-right: 1px solid hsl(232 46% 87%); border-bottom: 1px solid hsl(232 46% 87%); border-radius: 0 0 1rem 0; background: #fffdfb; }
+.desktopMenuHeader, .compactNavigation { display: none; }
+@media (min-width: 861px) {
+  .workspace:has(> .sidebar[data-collapsed="true"]) { grid-template-columns: 5rem minmax(0, 1fr); }
+  .desktopMenuHeader { display: flex; justify-content: flex-end; margin-bottom: .4rem; }
+  .collapseToggle { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .55rem; color: var(--marketing-ink, #172033); }
+  .collapseToggle:hover { background: var(--marketing-soft, #e8efff); }
+  .sidebar[data-collapsed="true"] { overflow-x: hidden; padding: .75rem .45rem; }
+  .sidebar[data-collapsed="true"] :is(.menuHeader, .navigation) { display: none; }
+  .sidebar[data-collapsed="true"] .desktopMenuHeader { flex-direction: column; align-items: center; gap: .45rem; }
+  .compactNavigation, .compactNavigation > div { display: grid; justify-items: center; gap: .2rem; }
+  .compactNavigation > div { width: 100%; padding-top: .35rem; border-top: 1px solid var(--marketing-line, #dbe3ef); }
+  .compactNavigation a { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .65rem; color: var(--marketing-ink, #172033); }
+  .compactNavigation a:hover, .compactNavigation a[aria-current="page"] { background: var(--marketing-soft, #e8efff); color: var(--marketing-accent, #2563eb); }
+}
 .menuHeader { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 .55rem .8rem; color: hsl(232 58% 32%); font-size: .8rem; font-weight: 800; }
 .menuToggle { display: none; }
 .navigation { display: grid; gap: .35rem; }

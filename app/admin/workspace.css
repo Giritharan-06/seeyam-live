@@ -443,6 +443,29 @@ a.admin-activity-metric:hover { border-color: #c88074; box-shadow: 0 3px 10px #9
   color: #7d3211;
   font-weight: 700;
 }
+.portal-feedback {
+  position: fixed;
+  z-index: 60;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  width: max-content;
+  max-width: min(calc(100vw - 2rem), 27rem);
+  border: 1px solid #e8c9b4;
+  border-inline-start: 4px solid #a74216;
+  border-radius: .8rem;
+  padding: .85rem 1rem;
+  background: #fff;
+  color: #40281c;
+  box-shadow: 0 8px 30px #40281c29;
+}
+.portal-feedback[data-error="true"] { border-inline-start-color: #be123c; }
+.portal-feedback p { flex: 1; overflow-wrap: anywhere; }
+.portal-feedback button { flex: none; padding: .15rem; border-radius: .35rem; }
+.portal-feedback button:focus-visible { outline: 2px solid #a74216; }
+
 /* Marketing workspace palette. Shared Client Admin keeps its own theme. */
 .marketing-workspace {
   --marketing-ink: #172033;
