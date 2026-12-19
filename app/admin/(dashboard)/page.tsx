@@ -171,10 +171,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {loadError && <p role="alert" className="rounded-xl border border-orange-200 bg-white p-4">Lead data could not be loaded. <button type="button" className="font-bold underline" onClick={() => void loadData()}>Retry</button></p>}
-        {stats && <LeadActivity stats={stats} courses={courses} />}
-        <nav className="flex flex-wrap gap-4 text-sm font-semibold text-orange-900"><Link href="/admin/leads/follow-ups">Scheduled follow-ups →</Link></nav>
-        {/* Metric KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section aria-label="Admissions overview" className="client-metrics grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {/* Total Leads */}
           <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs flex items-center justify-between hover:border-emerald-500/40 transition-colors" data-card-3d="settings" data-card-density="compact">
             <div>
@@ -223,7 +220,9 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-        </div>
+        </section>
+        {stats && <LeadActivity stats={stats} courses={courses} />}
+        <nav aria-label="Follow-up shortcuts" className="flex flex-wrap gap-4 text-sm"><Link className="admin-outline-action" href="/admin/leads/follow-ups">Scheduled follow-ups <ArrowRight size={15} aria-hidden="true" /></Link></nav>
 
         {/* Main Content Grid: Recent enquiries */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

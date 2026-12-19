@@ -57,16 +57,23 @@ export default function AdminLoginPage() {
   };
 
 
+  const marketing = process.env.SEEYAM_PORTAL === "marketing";
   return (
-    <div className="admin-sign-in min-h-dvh bg-orange-50 lg:grid lg:grid-cols-2">
-      <aside aria-hidden="true" className="hidden bg-cover bg-center lg:block" style={{backgroundImage:"url(/images/redesign/admin-analyst.webp)"}} />
+    <div className={`admin-sign-in min-h-dvh lg:grid lg:grid-cols-2 ${marketing ? "bg-orange-50" : "client-sign-in"}`}>
+        {marketing ? <aside aria-hidden="true" className="hidden bg-cover bg-center lg:block" style={{backgroundImage:"url(/images/redesign/admin-analyst.webp)"}} /> : <aside className="client-sign-in-art hidden lg:flex" aria-hidden="true">
+          <div className="client-sign-in-art-copy">
+            <h2>Your admissions workspace</h2>
+            <p>Keep track of enquiries, follow-ups, and admissions.</p>
+          </div>
+        </aside>}
       <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center gap-8 px-7 py-10 sm:px-14">
         <header className="text-center">
           <Link href={publicWebsiteHref} className="inline-flex flex-col items-center gap-3">
-            <BrandMark className="size-36 sm:size-40" />
+            <BrandMark className={marketing ? "size-36 sm:size-40" : "size-12"} />
             <strong className="text-3xl tracking-wide">SEEYAM</strong>
           </Link>
-          <h1 className="mt-3 text-xl font-bold">{process.env.SEEYAM_PORTAL === "marketing" ? "Marketing sign in" : "Client Admin sign in"}</h1>
+          <h1 className="mt-3 text-xl font-bold">{marketing ? "Marketing sign in" : "Client Admin sign in"}</h1>
+          {!marketing && <p className="mt-2 text-sm text-slate-600">Use your work account to open the dashboard.</p>}
         </header>
         <div className="space-y-6">
           {/* Status Message Alerts */}
