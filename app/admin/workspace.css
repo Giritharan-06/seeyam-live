@@ -400,3 +400,180 @@ a.admin-activity-metric:hover { border-color: #c88074; box-shadow: 0 3px 10px #9
 .admin-client .admin-outline-action:hover { background: #deedff; }
 .admin-client .portal-feedback { border-color: var(--admin-line); border-inline-start-color: #0f766e; }
 .admin-client .portal-feedback[data-error="true"] { border-inline-start-color: #be123c; }
+
+
+.marketing-workspace .admin-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .45rem .8rem;
+  border: 1px solid #85330e;
+  border-radius: .65rem;
+  background: #9a3c14;
+  color: #fff;
+  font-weight: 700;
+}
+.marketing-workspace .admin-action:hover:not(:disabled) { background: #782900; }
+.marketing-workspace .admin-action:disabled { opacity: .55; }
+.marketing-workspace table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #eadbd0;
+  border-radius: .85rem;
+  background: #fff;
+}
+.marketing-workspace table thead th {
+  padding: .8rem .95rem;
+  background: #f8efe8;
+  color: #573624;
+}
+.marketing-workspace table tbody td { padding: .75rem .95rem; }
+.marketing-workspace table tbody tr:nth-child(even) { background: #fdf8f4; }
+.marketing-workspace table tbody tr:hover { background: #fff0e4; }
+.marketing-workspace table :is(td, th) > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  border: 1px solid #e8c9b4;
+  border-radius: .5rem;
+  padding: .35rem .55rem;
+  background: #fffaf6;
+  color: #7d3211;
+  font-weight: 700;
+}
+/* Marketing workspace palette. Shared Client Admin keeps its own theme. */
+.marketing-workspace {
+  --marketing-ink: #172033;
+  --marketing-accent: #2563eb;
+  --marketing-teal: #14b8a6;
+  --marketing-orange: #f97316;
+  --marketing-violet: #a855f7;
+  --marketing-canvas: #f2f5fb;
+  --marketing-surface: #fff;
+  --marketing-accent-hover: color-mix(in srgb, var(--marketing-accent) 72%, var(--marketing-ink));
+  --marketing-line: color-mix(in srgb, var(--marketing-canvas) 85%, var(--marketing-ink));
+  --marketing-soft: color-mix(in srgb, var(--marketing-surface) 91%, var(--marketing-accent));
+  background: var(--marketing-canvas);
+  color: var(--marketing-ink);
+}
+.marketing-workspace .admin-action {
+  border-color: var(--marketing-accent);
+  background: var(--marketing-accent);
+  color: white;
+}
+.marketing-workspace .admin-action:hover:not(:disabled) { background: var(--marketing-accent-hover); }
+.marketing-workspace :is(.bg-orange-50, .bg-orange-100, .bg-orange-200) {
+  background-color: var(--marketing-soft);
+}
+.marketing-workspace :is(.bg-orange-700, .bg-orange-800, .bg-orange-950) {
+  background-color: var(--marketing-accent);
+}
+.marketing-workspace :is(.hover\:bg-orange-800, .hover\:bg-orange-700):hover {
+  background-color: var(--marketing-accent-hover);
+}
+.marketing-workspace :is(.text-orange-700, .text-orange-800, .text-orange-900, .text-orange-950) {
+  color: var(--marketing-accent-hover);
+}
+.marketing-workspace :is(.border-orange-100, .border-orange-200, .border-orange-400) {
+  border-color: var(--marketing-line);
+}
+.marketing-workspace table { border-color: var(--marketing-line); }
+.marketing-workspace table thead th { background: var(--marketing-soft); color: var(--marketing-ink); }
+.marketing-workspace table tbody tr:nth-child(even) { background: #f4f8fb; }
+.marketing-workspace table tbody tr:hover { background: var(--marketing-soft); }
+.marketing-workspace table :is(td, th) > :is(a, button) {
+  border-color: var(--marketing-line);
+  background: #f2f3fd;
+  color: var(--marketing-accent-hover);
+}
+.marketing-workspace table :is(td, th) form button {
+  border: 1px solid var(--marketing-line);
+  border-radius: .5rem;
+  padding: .35rem .65rem;
+  background: var(--marketing-soft);
+  color: var(--marketing-accent-hover);
+  font-weight: 700;
+}
+.marketing-workspace table :is(a, button):hover:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--marketing-accent);
+}
+.marketing-workspace .portal-feedback {
+  border-color: var(--marketing-line);
+  border-inline-start-color: var(--marketing-teal);
+  color: var(--marketing-ink);
+}
+.marketing-workspace .portal-feedback[data-error="true"] { border-inline-start-color: #be123c; }
+.marketing-workspace :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--marketing-accent);
+  outline-offset: 3px;
+}
+
+.marketing-workspace main :is(input:not([type="checkbox"],[type="radio"],[type="hidden"]), select, textarea) {
+  max-width: 100%;
+  border-radius: .65rem;
+  border-color: var(--marketing-line);
+}
+.marketing-workspace main :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--marketing-accent);
+}
+.marketing-workspace main :is(form, section)[class~="bg-white"] {
+  border-radius: 1rem;
+  box-shadow: 0 5px 18px #1720330b;
+}
+.marketing-workspace table th:first-child { border-start-start-radius: .8rem; }
+.marketing-workspace table th:last-child { border-start-end-radius: .8rem; }
+.marketing-workspace table td { overflow-wrap: anywhere; }
+
+.marketing-sign-in {
+  --login-blue: #2563eb;
+  --login-teal: #14b8a6;
+  --login-orange: #f97316;
+  --login-violet: #a855f7;
+  background: #f4f7fc;
+  color: #172033;
+}
+.marketing-sign-in-art {
+  position: relative;
+  align-items: flex-end;
+  margin: clamp(.65rem, 1.5vw, 1.25rem);
+  min-height: calc(100dvh - 2.5rem);
+  overflow: hidden;
+  border-radius: 1.6rem;
+  background: linear-gradient(transparent 42%, #101937f2 96%), #111c3a url("/images/redesign/marketing-login-analytics.webp") center / cover no-repeat;
+}
+.marketing-sign-in-art::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--login-blue), var(--login-teal), var(--login-orange), var(--login-violet));
+}
+.marketing-sign-in-art-copy {
+  max-width: 36rem;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  color: #fff;
+}
+.marketing-sign-in-art-copy h2 {
+  max-width: 12ch;
+  font-size: clamp(2.3rem, 4.3vw, 4.4rem);
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+.marketing-sign-in-art-copy p { margin-top: 1rem; color: #e2eaff; }
+.marketing-sign-in main { max-width: 34rem; }
+.marketing-sign-in main header { text-align: left; }
+.marketing-sign-in main header a { flex-direction: row; }
+.marketing-sign-in main header strong { font-size: 1.2rem; }
+.marketing-sign-in h1 { margin-top: 1.2rem; font-size: clamp(1.9rem, 4vw, 2.7rem); letter-spacing: -.045em; line-height: 1.08; }
+.marketing-sign-in form { padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid #dbe4f1; border-radius: 1.15rem; background: white; box-shadow: 0 12px 35px #152b5510; }
+.marketing-sign-in input:is([type="email"],[type="password"],[type="text"]) { min-height: 3rem; border-color: #cdd9e8; }
+.marketing-sign-in input:focus-visible { outline: 2px solid var(--login-blue); outline-offset: 2px; }
+.marketing-sign-in input[type="checkbox"] { accent-color: var(--login-blue); }
+.marketing-sign-in #staff-password-hint { color: #4c3489; }
+.marketing-sign-in button[type="submit"]:not(:disabled) { background: linear-gradient(105deg, #174bb9, #5132a3); color: white; box-shadow: 0 4px 12px #2563eb39; }
+.marketing-sign-in button[type="submit"]:not(:disabled):hover { background: #1e4298; }
+.marketing-sign-in button[type="submit"]:disabled { background: #dbe6ff; color: #172033; box-shadow: none; }
+.marketing-sign-in main a:focus-visible, .marketing-sign-in button:focus-visible { outline: 2px solid var(--login-blue); outline-offset: 3px; }

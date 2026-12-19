@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, ChevronDown, Globe2, LayoutDashboard, Megaphone, Menu, Settings } from "lucide-react";
+import { BarChart3, ChevronDown, ChevronRight, Globe2, LayoutDashboard, Megaphone, Menu, Settings } from "lucide-react";
 import styles from "./dashboard.module.css";
 
 type MenuLink = readonly [label: string, href: string];
@@ -34,6 +34,26 @@ const sections = [
     extra: [["Roles & Users", "/admin/counselors"], ["Integrations", "/admin/integrations"], ["Audit Logs", "/admin/audit-log"]],
   },
 ] as const;
+
+export function MarketingLocation() {
+  const pathname = usePathname();
+  const section = sections.find(group => [...group.links, ...group.extra].some(([, href]) =>
+    pathname === href || pathname.startsWith(href + "/"),
+  ));
+  if (!section) return null;
+  const current = [...section.links, ...section.extra].find(([, href]) => pathname === href)
+    ?? [...section.links, ...section.extra].find(([, href]) => pathname.startsWith(href + "/"));
+
+  return (
+    <nav className={styles.location} aria-label="Breadcrumb">
+      <Link href="/admin">Dashboard</Link>
+      <ChevronRight size={14} aria-hidden="true" />
+      <span>{section.title}</span>
+      <ChevronRight size={14} aria-hidden="true" />
+      <strong aria-current="page">{current?.[0]}</strong>
+    </nav>
+  );
+}
 
 export default function MarketingNavigation() {
   const pathname = usePathname();

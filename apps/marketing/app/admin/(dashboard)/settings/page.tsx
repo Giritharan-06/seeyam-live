@@ -30,9 +30,11 @@ export default async function Settings() {
   ];
   return <SettingsPanel cmsAboutVideo={cmsAboutVideo} overview={<section aria-labelledby="configuration" className="space-y-3 rounded-xl border border-orange-200 bg-white p-5">
     <h2 id="configuration" className="text-xl font-bold">System configuration</h2>
-    <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {items.map(([label, status, details]) => <div key={label} className="min-w-0 border-t border-orange-100 pt-3">
-        <dt className="font-bold">{label}</dt><dd className="mt-1 text-sm font-medium">{status}</dd><dd className="mt-1 text-sm text-stone-600">{details}</dd>
+    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {items.map(([label, status, details]) => <div key={label} className="min-w-0 rounded-xl border border-indigo-100 bg-slate-50 p-4">
+        <dt className="text-sm font-bold text-indigo-800">{label}</dt>
+        <dd className="mt-2 font-semibold text-slate-900">{status}</dd>
+        <dd className="mt-1 text-sm leading-relaxed text-slate-600">{details}</dd>
       </div>)}
     </dl>
   </section>} />;
